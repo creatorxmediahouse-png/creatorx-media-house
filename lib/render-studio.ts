@@ -30,7 +30,7 @@ export async function renderStudio() {
     return ` data-cx-${state}="${id}"`;
   });
   const html = source
-    .replace(/<link rel="icon" type="image\/x-icon" href="\/favicon\.ico">\s*<link rel="icon" type="image\/png" sizes="64x64" href="\/assets\/favicon-64\.png">\s*<link rel="icon" type="image\/png" sizes="512x512" href="\/assets\/icon-512\.png">/, '<link rel="icon" type="image/png" sizes="512x512" href="/assets/creatorx-favicon.png">')
+    .replace(/<link rel="icon" type="image\/x-icon" href="\/favicon\.ico">\s*<link rel="icon" type="image\/png" sizes="64x64" href="\/assets\/favicon-64\.png">\s*<link rel="icon" type="image\/png" sizes="512x512" href="\/assets\/icon-512\.png">/, '<link rel="icon" type="image/png" sizes="512x512" href="/assets/icon-512.png?v=creatorx2">')
     .replace(logic[0], '')
     .replace(template[0], () => body + '<div id="studio-template" hidden></div>')
     .replace(/<noscript>[\s\S]*?<\/noscript>/, '<noscript><p class="studio-email">Contact the studio at <a href="mailto:hello@creatorxmedia.com">hello@creatorxmedia.com</a>.</p></noscript>')
