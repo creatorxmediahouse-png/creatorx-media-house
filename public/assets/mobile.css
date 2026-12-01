@@ -249,6 +249,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-to
   #top .cx-offscreen *, #top .cx-offscreen *::before, #top .cx-offscreen *::after {
     animation-play-state: paused !important;
   }
+  #top .cxwork:not(.cx-playing) video { visibility: hidden; }
   #top .cx-playing > .cxworkvid { z-index: 7 !important; pointer-events: auto !important; }
   #top .cx-playing .cxsnd { z-index: 8 !important; }
   #top .cxworkvid video { touch-action: pan-y pinch-zoom; }
