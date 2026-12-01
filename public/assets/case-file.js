@@ -1,5 +1,5 @@
 (function () {
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reduce = window.matchMedia('(max-width: 860px), (pointer: coarse), (prefers-reduced-motion: reduce)');
   var NAV = 112;
   var OPEN = [0.0, 0.12];
   var ENTER = [[0.08, 0.27], [0.27, 0.46], [0.46, 0.65], [0.65, 0.84]];
@@ -30,7 +30,7 @@
   }
 
   function measure() {
-    if (!els()) return;
+    if (reduce.matches || !els()) return;
     var V = E.scene.clientHeight - NAV;
     var narrow = window.innerWidth < 600;
     var bar = 24, m = 20;

@@ -22,6 +22,7 @@
 
   // src/parse.ts
   function parseDcDocument(doc) {
+    if (window.creatorXWidgets) return window.creatorXWidgets;
     const dc = doc.getElementById("studio-template") || doc.querySelector("x-dc");
     if (!dc) return null;
     const scriptEl = doc.querySelector("script[data-dc-script]");
@@ -166,7 +167,7 @@
     const hostEl = doc.createElement("div");
     hostEl.id = "dc-root";
     dc.replaceWith(hostEl);
-    if (!parsed.preview) {
+    if (!parsed.preview && !window.creatorXWidgets) {
       const s = doc.createElement("style");
       s.textContent = FULL_PAGE_CSS;
       doc.head.appendChild(s);
@@ -552,6 +553,15 @@
     if (node.nodeType !== Node.ELEMENT_NODE) return null;
     const el = node;
     const tag = el.tagName.toLowerCase();
+    if (tag === "studio-outlet") {
+      const name = el.getAttribute("target");
+      const target = document.querySelector('[data-studio-outlet="' + name + '"]');
+      if (!target) throw new Error("Missing studio outlet: " + name);
+      const children = walkChildren(el, host);
+      return (vals, ctx) => getReactDOM().createPortal(
+        children.map((render, index) => render(vals, ctx, index)), target, name
+      );
+    }
     if (tag === "sc-for") return walkFor(el, host);
     if (tag === "sc-if") return walkIf(el, host);
     if (tag === "x-import") return walkXImport(el, host);

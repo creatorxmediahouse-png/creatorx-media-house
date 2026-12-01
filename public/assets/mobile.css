@@ -1,39 +1,264 @@
-#studio-intro {
-  box-sizing: border-box;
-  min-height: 100vh;
-  padding: clamp(24px, 6vw, 80px);
-  background: #0d0d0d;
-  color: #f5f4f2;
-  font: 1rem/1.6 system-ui, sans-serif;
-}
-#studio-intro main { max-width: 42rem; margin: auto; }
-#studio-intro a { color: #ff946e; }
-.cx-mobile-menu { display: none; }
-@media (max-width: 1040px) {
-  .cx-mobile-menu { display: block; margin-left: auto; position: relative; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 82px; }
+  body { width: 100%; min-width: 0; overflow-x: clip; }
+  #top { width: 100%; max-width: 100%; overflow-x: clip; }
+  #top img, #top video, #top canvas { max-width: 100%; }
+  #top section, #top > header { scroll-margin-top: 0; }
+  #top a, #top button, #top summary { -webkit-tap-highlight-color: transparent; }
+
+  .cx-mobile-menu { display: none; position: relative; z-index: 120; flex: none; }
   .cx-mobile-menu summary {
-    display: flex; align-items: center; justify-content: center;
-    min-height: 44px; padding: 0 12px; cursor: pointer; color: white;
+    list-style: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 42px; padding: 8px 12px; border: 1px solid rgba(255,255,255,.18);
+    border-radius: 999px; color: #F5F4F2; background: rgba(255,255,255,.07);
+    font: 600 12px/1 'Space Grotesk',sans-serif; cursor: pointer; white-space: nowrap;
   }
   .cx-mobile-menu summary::-webkit-details-marker { display: none; }
-  .cx-mobile-menu > div {
-    position: absolute; top: 100%; right: 0; width: 10rem;
-    padding: 6px; border: 1px solid #494542; border-radius: 14px;
-    background: #181715; box-shadow: 0 10px 30px #0006;
+  .cx-mobile-menu summary::marker { content: ''; }
+  .cx-mobile-menu summary svg { display: block; width: 16px; height: 16px; flex: none; }
+  .cx-mobile-menu-panel {
+    display: none; position: absolute; top: calc(100% + 10px); right: 0;
+    width: min(260px, calc(100vw - 32px)); padding: 8px;
+    border: 1px solid rgba(255,255,255,.14); border-radius: 16px;
+    background: rgba(18,17,15,.97); box-shadow: 0 18px 46px rgba(0,0,0,.45);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
   }
-  .cx-mobile-menu a { display: flex; align-items: center; min-height: 44px; padding: 0 14px; }
-  #top section[id] { scroll-margin-top: 76px; }
+  .cx-mobile-menu[open] .cx-mobile-menu-panel { display: grid; }
+  .cx-mobile-menu-panel a {
+    display: flex; align-items: center; min-height: 44px; padding: 10px 12px;
+    border-radius: 10px; color: #F5F4F2; font: 600 14px/1.25 'Space Grotesk',sans-serif;
+  }
+  .cx-mobile-menu-panel a:active, .cx-mobile-menu-panel a:focus-visible { color: #F25623; background: rgba(242,86,35,.10); }
+
+  @media (max-width: 1040px) {
+    .cxnavbar { padding: 10px 4vw !important; backdrop-filter: blur(16px) saturate(160%) !important; -webkit-backdrop-filter: blur(16px) saturate(160%) !important; }
+    .cxnavbar > div { gap: 10px !important; }
+    .cxnavbar > div > a:first-child { gap: 8px !important; }
+    .cxnavbar > div > a:first-child img { width: 28px !important; height: 28px !important; }
+    .cxnavbar > div > a:first-child span { font-size: 19px !important; }
+    .cx-mobile-menu { display: block; }
+    .cxnavpill { display: none !important; }
+  }
+  @media (min-width: 1041px) { .cx-mobile-menu { display: none !important; } }
+
+  @media (max-width: 760px) {
+    #top > header {
+      min-height: calc(100svh - 58px) !important;
+      padding: 26px 5vw 76px !important;
+    }
+    #top > header > div[style*="max-width:1600px"] { width: 100%; max-width: 100% !important; }
+    #top > header > div[style*="max-width:1600px"] h1 {
+      width: 100%; max-width: 100% !important; margin-top: 22px !important;
+      font-size: clamp(39px, 10.5vw, 62px) !important; line-height: .96 !important;
+      letter-spacing: -.045em !important;
+    }
+    #top > header > div[style*="max-width:1600px"] > div:nth-of-type(1) { gap: 9px !important; font-size: 14px !important; }
+    #top > header > div[style*="max-width:1600px"] > div:nth-of-type(2) { max-width: 100%; font-size: 10px !important; letter-spacing: .08em !important; }
+    #top > header > div[style*="max-width:1600px"] > div:nth-of-type(3) { gap: 10px !important; margin-top: 26px !important; }
+    #top > header > div[style*="max-width:1600px"] > div:nth-of-type(3) > a { min-height: 48px; max-width: 100%; }
+    #top > header > div[style*="max-width:1600px"] > div:nth-of-type(4) { flex-wrap: wrap !important; gap: 6px !important; margin-top: 20px !important; }
+    #top > header > div[style*="max-width:1600px"] > div:nth-of-type(4) > span { min-height: 36px; padding: 7px 10px !important; font-size: 11px !important; }
+    #top > header > div[style*="max-width:1600px"] > div:nth-of-type(5) { flex-wrap: wrap !important; gap: 12px !important; margin-top: 22px !important; }
+
+    #top section { padding-left: clamp(16px, 5vw, 24px) !important; padding-right: clamp(16px, 5vw, 24px) !important; }
+    #top section h2 { max-width: 100%; overflow-wrap: anywhere; }
+    #top section p { overflow-wrap: break-word; }
+    #top section [style*="grid-template-columns:repeat(5"] { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+    #top section [style*="grid-template-columns: repeat(5"] { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+    #top section [style*="grid-template-columns:repeat(4"] { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+    #top section [style*="grid-template-columns: repeat(4"] { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+    #top section [style*="grid-template-columns:repeat(3"] { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+    #top section [style*="grid-template-columns: repeat(3"] { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+    #top section .cxnstats { grid-template-columns: 1fr !important; }
+    #top section .cxmanstats { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+    #top section .cxsvcgrid, #top section .cxprice, #top section .cxnextg,
+    #top section .cxprocx, #top section .cxworkg { grid-template-columns: 1fr !important; }
+    #top section .cxfootgrid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+    #top .cxworkg > .cxwork { min-height: 300px !important; }
+    #top .cxbook { max-width: 100%; }
+    #top .cxbook > * { max-width: 100%; }
+    #top input, #top textarea, #top select { max-width: 100%; font-size: 16px !important; }
+    #top button, #top [role="button"] { touch-action: manipulation; }
+  }
+
+  @media (max-width: 560px) {
+    .cxnavbar { padding: 9px 4vw !important; }
+    .cxnavbar > div { gap: 8px !important; }
+    .cx-mobile-menu summary { min-height: 40px; padding: 8px 10px; }
+    nav a.cxpill { min-height: 40px; padding: 8px 11px !important; font-size: 12px !important; }
+    #top > header { padding-top: 22px !important; padding-bottom: 64px !important; }
+    #top > header > div[style*="max-width:1600px"] h1 { font-size: clamp(36px, 10.2vw, 48px) !important; line-height: .98 !important; }
+    #top > header > div[style*="max-width:1600px"] > span { max-width: 100%; font-size: 10px !important; letter-spacing: .12em !important; }
+    #top > header > div[style*="max-width:1600px"] > div:nth-of-type(3) { flex-direction: column !important; align-items: stretch !important; }
+    #top > header > div[style*="max-width:1600px"] > div:nth-of-type(3) > a { justify-content: center; width: 100%; }
+    #top .cxfootgrid { grid-template-columns: 1fr !important; }
+    #top .cxaw { grid-template-columns: 1fr !important; }
+    #top .cxnums { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+    #top .cxmanstats { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+    #top .cxcaprow { flex-wrap: wrap !important; }
+    #top .cxrule { grid-template-columns: 42px minmax(0,1fr) 32px !important; }
+    #top .cxbook { border-radius: 18px !important; }
+    #top .cxbook span { white-space: normal !important; }
+  }
+
+  @media (max-width: 380px) {
+    .cxnavbar > div > a:first-child span { font-size: 17px !important; }
+    nav a.cxpill { padding: 8px 9px !important; }
+    #top > header > div[style*="max-width:1600px"] h1 { font-size: 35px !important; }
+    #top section { padding-left: 16px !important; padding-right: 16px !important; }
+    #top section [style*="grid-template-columns:repeat(2"] { gap: 10px !important; }
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    .cxwork:hover, .cxsvc:hover, .cxcr:hover, .cxind:hover { transform: none !important; }
+  }
+
+
+
+  /* ===== CreatorX mobile interaction, alignment and scroll fixes ===== */
+  @media (min-width: 861px) and (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  body { overflow-x: clip; overscroll-behavior-y: auto; }
+  #top { overflow-x: clip; }
+  #top section [style*="grid-template-columns"] { min-width: 0; }
+  #top section [style*="grid-template-columns"] > * { min-width: 0; }
+  #top section h2, #top section h3 { max-width: 100%; overflow-wrap: anywhere; }
+  #top section p { max-width: 100%; overflow-wrap: break-word; }
+  #top svg { max-width: 100%; }
+
+  /* The hero renderer sets touch-action:none inline. Override it on touch/small screens
+     so vertical swipes scroll the document while horizontal drags can still rotate the 3D scene. */
+  @media (max-width: 860px), (pointer: coarse) {
+    #cx-hero-3d { touch-action: pan-y pinch-zoom !important; }
+  }
+
+  @media (max-width: 760px) {
+    html { scroll-padding-top: calc(72px + env(safe-area-inset-top, 0px)); }
+    #top section[id], #top > header { scroll-margin-top: 0; }
+
+    /* Compact, stable navbar: brand | menu | CTA. */
+    .cxnavbar { top: 0 !important; padding-left: max(16px, env(safe-area-inset-left, 0px)) !important; padding-right: max(16px, env(safe-area-inset-right, 0px)) !important; }
+    .cxnavbar > div {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) auto auto !important;
+      align-items: center !important;
+      justify-content: initial !important;
+      gap: 8px !important;
+      width: 100%;
+    }
+    .cxnavbar > div > a:first-child { min-width: 0; white-space: nowrap; }
+    .cx-mobile-menu { justify-self: end; }
+    .cxnavbar > div > div:last-child { justify-self: end; gap: 0 !important; min-width: 0; }
+    .cxnavbar .cxpill { min-height: 42px; }
+
+    /* Critical: process cards are sticky on desktop; stack them in document flow on phones. */
+    #top #process .cxstep {
+      position: relative !important;
+      top: auto !important;
+      height: auto !important;
+      min-height: 0 !important;
+      padding: 42px 0 48px !important;
+      align-items: stretch !important;
+      border-radius: 26px 26px 0 0 !important;
+    }
+    #top #process .cxstep > div {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      align-items: start !important;
+      gap: 24px !important;
+      padding-left: clamp(18px, 5vw, 24px) !important;
+      padding-right: clamp(18px, 5vw, 24px) !important;
+    }
+    #top #process .cxstep > div > div { min-width: 0; }
+    #top #process .cxstep > div > div:first-child > div[style*="font-size:clamp(64px,9vw,150px)"] {
+      font-size: clamp(40px, 12.5vw, 62px) !important;
+      line-height: .94 !important;
+      margin: 22px 0 18px !important;
+      overflow-wrap: anywhere;
+    }
+
+    /* Reveal copy that was previously hidden until mouse hover (not usable on touch screens). */
+    #top #work .cxwork p {
+      max-height: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+      margin-bottom: 14px !important;
+      overflow: visible !important;
+    }
+
+    #top .cxfootcta { grid-template-columns: minmax(0, 1fr) !important; gap: 18px !important; }
+    #top .cxbook { max-width: 100%; flex-wrap: wrap !important; justify-content: center; }
+    #top .cxbook > * { min-width: 0; }
+    #top .cxcontact { grid-template-columns: minmax(0, 1fr) !important; }
+    #top .cxcontact > * { min-width: 0; }
+    #contact .cxinp { width: 100%; max-width: 100%; min-width: 0; }
+    #top input, #top textarea, #top select { min-width: 0; }
+  }
+
+  @media (max-width: 560px) {
+    .cxnavbar { padding-top: max(8px, env(safe-area-inset-top, 0px)) !important; padding-bottom: 8px !important; }
+    .cxnavbar > div { gap: 7px !important; }
+    .cxnavbar > div > a:first-child span { font-size: 17px !important; }
+    .cxnavbar > div > a:first-child img { width: 26px !important; height: 26px !important; }
+    .cx-mobile-menu summary { min-height: 42px; padding: 8px 10px; }
+    nav a.cxpill { min-height: 42px; padding: 8px 10px !important; font-size: 12px !important; }
+
+    #top section { padding-left: 16px !important; padding-right: 16px !important; }
+    #top section h2 { overflow-wrap: anywhere; }
+    #top .cxaw { grid-template-columns: minmax(0, 1fr) !important; }
+    #top .cxfcards { grid-template-columns: minmax(0, 1fr) !important; }
+    #top .cxarch .cxfile { min-height: 340px !important; }
+    #top #awards .cxpasses { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 12px !important; }
+    #top #awards .cxpass { width: 100% !important; min-width: 0 !important; flex: 1 1 auto !important; transform: none !important; }
+    #top .cxbook { gap: 6px !important; }
+    #top .cxnums, #top .cxmanstats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    #top .cxrule { grid-template-columns: 38px minmax(0, 1fr) 30px !important; }
+  }
+
+  @media (max-width: 360px) {
+    .cxnavbar > div { grid-template-columns: minmax(0, 1fr) auto auto !important; gap: 5px !important; }
+    .cxnavbar > div > a:first-child span { font-size: 16px !important; }
+    .cx-mobile-menu summary { gap: 5px; padding: 8px 8px; font-size: 11px; }
+    nav a.cxpill { padding: 8px 8px !important; }
+    #top #process .cxstep { padding-top: 34px !important; padding-bottom: 38px !important; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+
+
+  @media (max-width: 860px) {
+    /* Feature mosaics use 12-column desktop spans; give every tile a readable phone width. */
+    #top .cxcapg > .cxnumc { grid-column: span 12 !important; }
+    #top .cxvfg > .cxvf { grid-column: span 12 !important; min-height: 250px !important; }
+    #top .cxnumgrid > div:last-child { grid-template-columns: minmax(0, 1fr) !important; }
+  }
+
+.studio-email { color: #fff; padding: 1rem; margin: 0; }
+.studio-email a { color: #ffa079; }
+@media (max-width: 860px), (pointer: coarse) {
+  html { scroll-behavior: auto; }
+  #top section[id] { scroll-margin-top: 64px; }
+  #top #cx-hero-3d { visibility: hidden; pointer-events: none; }
+  #top.cx-hero-active #cx-hero-3d { visibility: visible; }
+  #top .cx-hero-toggle:not([hidden]) {
+    position: absolute; right: 5vw; bottom: 12px; z-index: 5; min-height: 44px;
+    padding: 0 12px; border: 1px solid #49423d; border-radius: 24px;
+    background: #191614; color: #f5f4f2; font: 600 12px/1.2 'Space Grotesk', sans-serif;
+  }
+  #top .cxstep, #top .cxsvcgrid > div:first-child { position: static !important; }
+  #top .cx-offscreen *, #top .cx-offscreen *::before, #top .cx-offscreen *::after {
+    animation-play-state: paused !important;
+  }
+  #top .cx-playing > .cxworkvid { z-index: 7 !important; pointer-events: auto !important; }
+  #top .cx-playing .cxsnd { z-index: 8 !important; }
+  #top .cxworkvid video { touch-action: pan-y pinch-zoom; }
+  #top .cxwork .cxsnd { min-height: 44px; }
 }
+
 @media (max-width: 760px) {
-  #top .cxnavbar > div { gap: 6px !important; }
-  #top .cxnavbar .cxopen { display: none !important; }
-  #top > header { min-height: auto !important; padding-bottom: 64px !important; }
-  #top > header h1 { max-width: 100% !important; }
-  #top #cx-hero-3d { pointer-events: none; touch-action: pan-y; opacity: .45; }
-  #top .cxbook { max-width: 100%; flex-wrap: wrap; }
-  #top .cxsvcgrid, #top .cxcontact, #top .cxfaqg, #top .cxfootgrid, #top .cxnextg {
-    grid-template-columns: minmax(0, 1fr) !important;
-  }
   #top :is(.cxsvcgrid,.cxcontact,.cxfaqg,.cxfootgrid,.cxnextg) > * { min-width: 0; }
-  #top :is(input,textarea,select) { max-width: 100%; font-size: 16px !important; }
+  #top .cxnavbar summary, #top .cxnavbar .cxpill { min-height: 44px; }
+}
+@media (max-width: 860px), (pointer: coarse) {
+  #top > header h1 > span:not(.cxwt) { font-weight: inherit !important; opacity: 1; }
 }

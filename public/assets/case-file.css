@@ -368,7 +368,7 @@
 }
 
 /* ---------- Reduced motion: no pinning, files listed under the folder ---------- */
-@media (prefers-reduced-motion: reduce) {
+@media (max-width: 860px), (pointer: coarse), (prefers-reduced-motion: reduce) {
   .cxf { height: auto; }
   .cxf-scene { position: static; height: auto; overflow: visible; padding-block: 72px; }
   .cxf-rig { position: relative; left: auto; margin: 0 auto; transform: none !important; display: flex; flex-direction: column; }
@@ -387,7 +387,7 @@
 .cxf-scene{background:#0A0A0B !important;}
 .cxf-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0;}
 .cxf-bg-grid{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.4px);background-size:26px 26px;-webkit-mask-image:radial-gradient(ellipse at 50% 55%,#000 30%,transparent 78%);mask-image:radial-gradient(ellipse at 50% 55%,#000 30%,transparent 78%);}
-.cxf-bg-noise{position:absolute;inset:0;background-image:url(noise.png);background-size:200px;opacity:.05;mix-blend-mode:overlay;}
+.cxf-bg-noise{position:absolute;inset:0;background-image:url(noise.webp);background-size:200px;opacity:.05;mix-blend-mode:overlay;}
 .cxf-bg-orb{position:absolute;border-radius:50%;filter:blur(60px);}
 .cxf-bg-orb--a{width:46vw;height:46vw;left:-14vw;top:18%;background:radial-gradient(circle,rgba(242,86,35,.28),transparent 65%);animation:cxfOrb 16s ease-in-out infinite alternate;}
 .cxf-bg-orb--b{width:38vw;height:38vw;right:-12vw;bottom:-10%;background:radial-gradient(circle,rgba(242,86,35,.2),transparent 65%);animation:cxfOrb 20s ease-in-out infinite alternate-reverse;}
