@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
-
-const nextConfig: NextConfig = {
-  /* config options here */
+const config: NextConfig = {
+  async rewrites() { return [{source: "/", destination: "/studio.html"}]; },
+  async redirects() { return [{source: "/index.html", destination: "/", permanent: true}]; }
 };
-
-export default nextConfig;
+export default config;

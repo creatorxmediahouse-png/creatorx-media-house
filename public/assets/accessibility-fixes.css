@@ -1,0 +1,6 @@
+/* Nonvisual/default-neutral fixes. Original design and animations remain unchanged. */
+.cx-skip-link{position:fixed;left:12px;top:12px;z-index:2147483647;padding:12px 18px;background:#F5F4F2;color:#141210;transform:translateY(-200%)}
+.cx-skip-link:focus{transform:none}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #F25623!important;outline-offset:4px!important}
+/* Respect the visitor's explicitly requested reduced-motion preference only. */
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
