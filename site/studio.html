@@ -17,6 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="assets/accessibility-fixes.css">
+<link rel="stylesheet" href="/assets/mobile.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "CreatorX Media House", "email": "hello@creatorxmedia.com", "address": {"@type": "PostalAddress", "addressLocality": "Dubai", "addressCountry": "AE"}, "url": "https://www.creatorxmediahouse.com/", "logo": "https://www.creatorxmediahouse.com/assets/icon-512.png", "@id": "https://www.creatorxmediahouse.com/#organization"}</script>
 <script src="./support.js"></script>
 
@@ -483,6 +484,10 @@
         <span style="font-weight:800;font-size:21px;letter-spacing:-0.01em;color:var(--accent,#F25623);">CreatorX</span>
       </a>
       
+      <details class="cx-mobile-menu">
+        <summary>Menu</summary>
+        <div><a href="#work">Work</a><a href="#services">Services</a><a href="#process">Process</a><a href="#about">About</a><a href="#contact">Contact</a></div>
+      </details>
       <div class="cxnavpill" style="position:relative;display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;border:none;background:transparent;box-shadow:none;">
         <a href="#top" style="position:relative;display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:600;color:#fff;background:rgba(255,255,255,0.08);box-shadow:inset 0 1px 0 rgba(255,255,255,0.3);padding:8px 20px 8px 9px;border-radius:999px;white-space:nowrap;"><span style="width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:none;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path></svg></span>Home</a>
         <a href="#work" class="cxnav" style="font-size:14.5px;font-weight:500;color:#d7d5d1;padding:9px 18px;border-radius:999px;transition:background .18s ease,color .18s ease;white-space:nowrap;" style-hover="background:rgba(255,255,255,0.08);color:#fff;"><span class="cxni"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7z"></path><path d="M3 7l9 5 9-5"></path><path d="M12 12v10"></path></svg></span>Work</a>
@@ -2629,14 +2634,24 @@ class Component extends DCLogic {
 
   componentDidMount() {
     this.applyTheme();
-    this.runLoader();
+    document.getElementById('studio-intro')?.remove();
+    const smallScreen = window.matchMedia('(max-width: 760px)').matches;
+    if (smallScreen) this.setState({ ldGone: true });
+    else this.runLoader();
+    const menu = this._root?.querySelector('.cx-mobile-menu');
+    if (menu) {
+      menu.addEventListener('click', event => { if (event.target.closest('a')) menu.open = false; });
+      menu.addEventListener('keydown', event => {
+        if (event.key === 'Escape') { menu.open = false; menu.querySelector('summary').focus(); }
+      });
+    }
     this.goProof(0);
     const initHero3d = () => {
       const c = document.getElementById('cx-hero-3d');
       if (c && window.ModularHero && c !== this._h3dCanvas) {
         if (this._hero3d) { try { this._hero3d.dispose(); } catch (e) {} }
         try {
-          this._hero3d = window.ModularHero.createModularHero(c, { wheelZoom: false, zoomExplode: true, autoRotate: true, workIcons: true, maxPixelRatio: 2 });
+          this._hero3d = window.ModularHero.createModularHero(c, { wheelZoom: false, zoomExplode: true, autoRotate: true, workIcons: true, maxPixelRatio: smallScreen ? 1 : 2 });
           this._h3dCanvas = c; this._h3dZ = 1;
           this._h3dLightKey = null;
           if (!this._h3dRO) { this._h3dRO = () => this.applyHero3dLayout(); window.addEventListener('resize', this._h3dRO); }
