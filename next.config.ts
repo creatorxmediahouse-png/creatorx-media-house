@@ -1,6 +1,11 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
+
 const config: NextConfig = {
-  async rewrites() { return [{source: "/", destination: "/studio.html"}]; },
-  async redirects() { return [{source: "/index.html", destination: "/", permanent: true}]; }
+  outputFileTracingIncludes: {'/': ['./site/studio.html']},
+  async redirects() {
+    return ['/index.html', '/studio.html', '/CreatorX%20Media%20House%20v2.dc.html'].map(source => ({
+      source, destination: '/', statusCode: 301
+    }));
+  }
 };
 export default config;
