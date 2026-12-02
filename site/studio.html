@@ -242,6 +242,23 @@
   .cxstd:hover .cxstdbg{opacity:1;} .cxstd:hover .cxstdn{color:#F25623;} .cxstd:hover .cxstdc{background:#F25623;border-color:#F25623;color:#160b03;transform:scale(1.08);}
   @media (max-width:860px){.cxstd{grid-template-columns:90px 1fr !important;} .cxstd > p,.cxstd > .cxstdc{grid-column:2;}}
   @media (max-width:640px){.cxbook{flex-wrap:wrap;border-radius:22px !important;}}
+  .cx-review-strip { display:flex; align-items:center; gap:16px; margin-top:30px; }
+  .cx-review-faces { display:flex; flex:none; align-items:center; isolation:isolate; }
+  .cx-review-faces > * {
+    box-sizing:border-box; flex:none; width:44px; height:44px; border-radius:50%;
+    border:2px solid var(--accent,#F25623); background:#fff;
+  }
+  .cx-review-faces > * + * { margin-left:-12px; }
+  .cx-review-faces img { display:block; object-fit:cover; }
+  .cx-review-faces .cx-review-count {
+    position:relative; z-index:1; display:grid; place-items:center;
+    color:var(--accent,#F25623); background:#2c1812; font-size:12px; font-weight:800;
+  }
+  @media (max-width:420px) {
+    .cx-review-strip { gap:10px; }
+    .cx-review-faces > * { width:34px; height:34px; }
+    .cx-review-faces > * + * { margin-left:-10px; }
+  }
   .cxnstat:hover{background:rgba(242,86,35,0.05);}
   @media (max-width:760px){.cxnstats{grid-template-columns:1fr !important;} .cxnstat{border-right:none !important;border-bottom:1px solid rgba(255,255,255,0.08);}}
   @keyframes cxripple{0%{transform:scale(0.6);opacity:0;}30%{opacity:1;}100%{transform:scale(1.15);opacity:0;}}
@@ -555,13 +572,13 @@
         <span aria-hidden="true" style="width:1px;height:20px;background:rgba(255,255,255,0.14);"></span>
         <span style="display:inline-flex;align-items:center;gap:8px;padding:9px 16px 9px 12px;white-space:nowrap;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;color:#d7d5d1;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F5F4F2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>Reply <b style="color:#F5F4F2;">&lt; 24h</b></span>
       </div>
-      <div style="display:flex;align-items:center;gap:16px;margin-top:30px;">
-        <div style="display:flex;pointer-events:auto;">
-
-
-
-
-          <span style="width:44px;height:44px;border-radius:50%;border:2px solid var(--accent,#F25623);background:rgba(242,86,35,0.14);display:grid;place-items:center;font-weight:800;font-size:12px;color:var(--accent,#F25623);margin-left:-12px;">50+</span>
+      <div class="cx-review-strip">
+        <div class="cx-review-faces">
+          <img src="/assets/viewer-01.webp" width="44" height="44" alt="">
+          <img src="/assets/viewer-02.webp" width="44" height="44" alt="">
+          <img src="/assets/icon-512.png" width="44" height="44" alt="CreatorX">
+          <img src="/assets/viewer-03.webp" width="44" height="44" alt="">
+          <span class="cx-review-count">50+</span>
         </div>
         <div>
           <div style="color:var(--accent,#F25623);font-size:16px;letter-spacing:3px;line-height:1;">★★★★★</div>
