@@ -143,17 +143,24 @@
 .cxv-row:focus-visible { outline: 2px solid var(--cxv-orange); outline-offset: 4px; }
 
 /* ---------- Entrance (only armed by JS, so the page is complete without it) ---------- */
-@keyframes cxv-draw { to { stroke-dashoffset: 0; } }
+@keyframes cxv-draw {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+@keyframes cxv-figure-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
 @keyframes cxv-in { to { opacity: 1; transform: none; } }
-.cxv-armed .cxv-curve, .cxv-armed .cxv-sight { stroke-dasharray: 1; stroke-dashoffset: 1; }
-.cxv-armed .cxv-man { opacity: 0; }
-.cxv-armed .cxv-man { transform: translateY(6px); }
+@media (prefers-reduced-motion: no-preference) {
+  .cxv-art-armed .cxv-curve, .cxv-art-armed .cxv-sight { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .cxv-art-armed .cxv-man { opacity: 0; }
+  .cxv-art-play .cxv-curve { animation: cxv-draw 360ms var(--cxv-ease) calc(var(--i) * 12ms) backwards; }
+  .cxv-art-play .cxv-sight { animation: cxv-draw 250ms var(--cxv-ease) 180ms backwards; }
+  .cxv-art-play .cxv-man { animation: cxv-figure-in 280ms var(--cxv-ease) 240ms backwards; }
+}
 .cxv-armed .cxv-row { opacity: 0; transform: translateY(14px); }
-.cxv-play .cxv-curve { animation: cxv-draw 1.5s var(--cxv-ease) forwards; animation-delay: calc(var(--i) * 60ms); }
-.cxv-play .cxv-sight { stroke-dasharray: 1; animation: cxv-draw 1s var(--cxv-ease) 1.1s forwards; }
-.cxv-play .cxv-man { animation: cxv-in .8s var(--cxv-ease) 1.9s forwards; }
 .cxv-play .cxv-row { animation: cxv-in .8s var(--cxv-ease) forwards; animation-delay: calc(.15s + var(--r) * 110ms); }
-.cxv-done .cxv-curve, .cxv-done .cxv-sight { stroke-dasharray: none; }
 .cxv-done .cxv-row { animation: none; opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {

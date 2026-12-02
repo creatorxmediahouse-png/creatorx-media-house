@@ -46,7 +46,15 @@ function init(root) {
 
   if (reduce || !('IntersectionObserver' in window)) return;
 
-  // Entrance: paths draw in, converge, then the figure appears; stats count up
+  // The illustration and list enter at different scroll positions on phones.
+  art.classList.add('cxv-art-armed');
+  var artObserver = new IntersectionObserver(function (entries) {
+    if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+    art.classList.replace('cxv-art-armed', 'cxv-art-play');
+    artObserver.disconnect();
+  }, { threshold: 0.1 });
+  artObserver.observe(art);
+
   function countUp(el) {
     var target = parseFloat(el.dataset.count), dec = +(el.dataset.decimals || 0), suf = el.dataset.suffix || '';
     var t0 = null, dur = 1400;
