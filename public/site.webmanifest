@@ -1,0 +1,23 @@
+{
+  "name": "CreatorX Media House",
+  "short_name": "CreatorX",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#0D0D0D",
+  "theme_color": "#0D0D0D",
+  "icons": [
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/favicon-64.png",
+      "sizes": "64x64",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
