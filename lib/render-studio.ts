@@ -29,7 +29,25 @@ export async function renderStudio() {
     rules.push(`[data-cx-${state}="${id}"]:${state}{${strong}}`);
     return ` data-cx-${state}="${id}"`;
   });
+  // Identify the official site and its genuine short/spaced brand variants.
+  const websiteSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://www.creatorxmediahouse.com/#website",
+    "url": "https://www.creatorxmediahouse.com/",
+    "name": "CreatorX Media House",
+    "alternateName": [
+      "CreatorX",
+      "Creator X",
+      "Creator X Media House"
+    ],
+    "publisher": {
+      "@id": "https://www.creatorxmediahouse.com/#organization"
+    }
+  };
   const html = source
+    .replace('"@type": "Organization", "name": "CreatorX Media House"', '"@type": "Organization", "name": "CreatorX Media House", "alternateName": ["CreatorX", "Creator X", "Creator X Media House"]')
+    .replace('</head>', () => '<script type="application/ld+json">' + JSON.stringify(websiteSchema) + '</script>\n</head>')
     .replace(/<link rel="icon" type="image\/x-icon" href="\/favicon\.ico">\s*<link rel="icon" type="image\/png" sizes="64x64" href="\/assets\/favicon-64\.png">\s*<link rel="icon" type="image\/png" sizes="512x512" href="\/assets\/icon-512\.png">/, '<link rel="icon" type="image/png" sizes="512x512" href="/assets/icon-512.png?v=creatorx2">')
     .replace(logic[0], '')
     .replace(template[0], () => body + '<div id="studio-template" hidden></div>')
