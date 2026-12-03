@@ -62,12 +62,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-to
     #top section { padding-left: clamp(16px, 5vw, 24px) !important; padding-right: clamp(16px, 5vw, 24px) !important; }
     #top section h2 { max-width: 100%; overflow-wrap: anywhere; }
     #top section p { overflow-wrap: break-word; }
-    #top section [style*="grid-template-columns:repeat(5"] { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
-    #top section [style*="grid-template-columns: repeat(5"] { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
-    #top section [style*="grid-template-columns:repeat(4"] { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
-    #top section [style*="grid-template-columns: repeat(4"] { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
-    #top section [style*="grid-template-columns:repeat(3"] { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
-    #top section [style*="grid-template-columns: repeat(3"] { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+    #top section [style*="grid-template-columns:repeat(5,"] { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+    #top section [style*="grid-template-columns: repeat(5,"] { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+    #top section [style*="grid-template-columns:repeat(4,"] { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+    #top section [style*="grid-template-columns: repeat(4,"] { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+    #top section [style*="grid-template-columns:repeat(3,"] { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+    #top section [style*="grid-template-columns: repeat(3,"] { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
     #top section .cxnstats { grid-template-columns: 1fr !important; }
     #top section .cxmanstats { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
     #top section .cxsvcgrid, #top section .cxprice, #top section .cxnextg,
@@ -105,7 +105,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-to
     nav a.cxpill { padding: 8px 9px !important; }
     #top > header > div[style*="max-width:1600px"] h1 { font-size: 35px !important; }
     #top section { padding-left: 16px !important; padding-right: 16px !important; }
-    #top section [style*="grid-template-columns:repeat(2"] { gap: 10px !important; }
+    #top section [style*="grid-template-columns:repeat(2,"] { gap: 10px !important; }
   }
 
   @media (hover: none) and (pointer: coarse) {
@@ -336,4 +336,141 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-to
 }
 @media (max-width: 860px) and (hover: none) {
   #top .cxpill:hover, #top .cxpass:hover, #top .cxchip:hover { transform: none !important; }
+}
+
+@media (max-width: 560px) {
+  /* Keep the menu legible as the sticky header passes over light sections. */
+  #top .cxnavbar {
+    background: rgba(20, 19, 18, .92) !important;
+  }
+
+  #top > header h1 + div > div {
+    gap: 5px 6px !important;
+    font-size: 14px !important;
+  }
+
+  /* Equal side tracks center both button labels and align the two icons. */
+  #top > header a:has(+ .cxviewbtn),
+  #top > header .cxviewbtn {
+    display: grid !important;
+    grid-template-columns: 42px minmax(0, 1fr) 42px;
+    align-items: center;
+    gap: 4px !important;
+    padding-inline: 9px !important;
+  }
+  #top > header a:has(+ .cxviewbtn)::before,
+  #top > header .cxviewbtn::before {
+    content: "";
+  }
+
+  /* The portraits and count share two rows with the rating and its label. */
+  #top > header .cx-review-strip {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+  }
+  #top > header .cx-review-strip > .cx-review-faces { grid-row: 1 / 3; }
+  #top > header .cx-review-strip > div:last-child { display: contents; }
+  #top > header .cx-review-strip > div:last-child > div {
+    grid-column: 2;
+    margin: 0 !important;
+  }
+  #top > header .cx-review-strip > div:last-child > div:last-child {
+    grid-column: 1 / -1;
+  }
+  #top > header > div[style*="max-width:1600px"] > .cx-review-strip:nth-of-type(5) {
+    gap: 4px 12px !important;
+  }
+
+  /* Keep the transition artwork behind each section's first line. */
+  #top section > .cxjoin ~ div[style*="max-width:1600px"] {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Project metadata stays in flow, below the play control. */
+  #top #work .cxwork:has(.cxsnd) { padding-top: 62px; }
+  #top #work .cxwork:not(.cx-playing)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(0deg, rgba(10, 9, 8, .88), rgba(10, 9, 8, .67) 65%, transparent);
+  }
+  #top #work .cxwork > div:has(+ div > h3) {
+    position: relative !important;
+    inset: auto !important;
+    margin: 14px 18px 8px;
+    line-height: 1.35;
+  }
+  #top #work .cxwork > div:has(> h3) {
+    max-width: 100% !important;
+    padding: 0 18px 20px !important;
+  }
+  #top #work > div:last-child > div {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  #top #work > div:last-child > div > div {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px !important;
+  }
+  #top #about [style*="minmax(340px"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  #top .cxnumgrid > .cxnumc:first-child > div:first-of-type {
+    flex-wrap: wrap;
+  }
+
+  /* Retain the original art at its own aspect ratio, with the copy beneath. */
+  #top #pricing div:has(> div > .cxctabtn) {
+    display: block !important;
+    width: 100%;
+    aspect-ratio: auto !important;
+    min-height: 0 !important;
+    background-position: center top !important;
+    background-size: 100% auto !important;
+  }
+  #top #pricing div:has(> div > .cxctabtn)::before {
+    content: "";
+    display: block;
+    aspect-ratio: 1481 / 578;
+  }
+  #top #pricing div:has(> div > .cxctabtn) > span:nth-of-type(2) {
+    top: clamp(36px, 12vw, 66px) !important;
+    left: 41% !important;
+  }
+  #top #pricing div:has(> .cxctabtn) {
+    margin: 0 !important;
+    padding: 16px 14px 22px !important;
+    text-align: center;
+  }
+  #top #pricing div:has(> .cxctabtn) h3 { white-space: normal !important; }
+  #top #pricing .cxctabtn { max-width: 100%; justify-content: center; }
+
+  /* The topic badge is hidden on phones, so the questions need three tracks. */
+  #top #faq .cxfaq > button {
+    grid-template-columns: 28px minmax(0, 1fr) 40px !important;
+    gap: 8px !important;
+  }
+  #top #faq .cxfaq > div:has(p) {
+    grid-template-columns: 28px minmax(0, 1fr) !important;
+    gap: 8px !important;
+  }
+  #top #faq .cxfaq > div:has(p) > div:last-child { grid-column: 2; }
+  #top #contact div:has(> .cxsoc) { grid-template-columns: minmax(0, 1fr) !important; }
+
+  #top .cxfootcta > div:first-of-type { container-type: inline-size; }
+  #top .cxfootcta [style*="animation:cxctaw"] > span {
+    font-size: clamp(22px, 10.7cqi, 38px) !important;
+  }
+  #top .cxfootcta > div:has(> .cxctapulse) { align-items: flex-start !important; }
+  #top > footer [style*="17vw"] { font-size: min(21vw, 90px) !important; }
+  #top > footer [style*="17vw"] + div {
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    gap: 10px 12px !important;
+  }
+  #top > footer [style*="17vw"] + div > span:nth-child(2) { grid-column: 1 / -1; }
+  #top > footer [style*="17vw"] + div > a { grid-area: 1 / 2; white-space: nowrap; }
 }
