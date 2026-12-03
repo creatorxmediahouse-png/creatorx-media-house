@@ -435,6 +435,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-to
   #top #pricing div:has(> div > .cxctabtn)::before {
     content: "";
     display: block;
+    width: 100%;
     aspect-ratio: 1481 / 578;
   }
   #top #pricing div:has(> div > .cxctabtn) > span:nth-of-type(2) {
