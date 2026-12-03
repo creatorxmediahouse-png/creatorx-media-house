@@ -67,6 +67,9 @@ function init(root) {
     requestAnimationFrame(step);
   }
 
+  // A tall stacked mobile section may never reach 25% viewport visibility.
+  // Watch the list itself and trigger as soon as it enters the mobile viewport.
+  var compact = window.matchMedia('(max-width: 900px), (pointer: coarse)').matches;
   root.classList.add('cxv-armed');
   var io = new IntersectionObserver(function (entries) {
     if (!entries[0].isIntersecting) return;
@@ -76,8 +79,8 @@ function init(root) {
       setTimeout(function () { countUp(el); }, 250 + i * 110);
     });
     setTimeout(function () { root.classList.add('cxv-done'); }, 3200);
-  }, { threshold: 0.25 });
-  io.observe(root);
+  }, { threshold: compact ? 0 : 0.25 });
+  io.observe(compact ? list : root);
 }
 function find() { var r = document.querySelector('.cxv'); if (r) { init(r); return true; } return false; }
 if (!find()) { var mo = new MutationObserver(function () { if (find()) mo.disconnect(); }); mo.observe(document.documentElement, { childList: true, subtree: true }); }
