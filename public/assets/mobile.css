@@ -423,33 +423,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-to
     flex-wrap: wrap;
   }
 
-  /* Retain the original art at its own aspect ratio, with the copy beneath. */
-  #top #pricing div:has(> div > .cxctabtn) {
-    display: block !important;
-    width: 100%;
-    aspect-ratio: auto !important;
-    min-height: 0 !important;
-    background-position: center top !important;
-    background-size: 100% auto !important;
-  }
-  #top #pricing div:has(> div > .cxctabtn)::before {
-    content: "";
-    display: block;
-    width: 100%;
-    aspect-ratio: 1481 / 578;
-  }
-  #top #pricing div:has(> div > .cxctabtn) > span:nth-of-type(2) {
-    top: clamp(36px, 12vw, 66px) !important;
-    left: 41% !important;
-  }
-  #top #pricing div:has(> .cxctabtn) {
-    margin: 0 !important;
-    padding: 16px 14px 22px !important;
-    text-align: center;
-  }
-  #top #pricing div:has(> .cxctabtn) h3 { white-space: normal !important; }
-  #top #pricing .cxctabtn { max-width: 100%; justify-content: center; }
-
   /* The topic badge is hidden on phones, so the questions need three tracks. */
   #top #faq .cxfaq > button {
     grid-template-columns: 28px minmax(0, 1fr) 40px !important;
@@ -474,4 +447,77 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-to
   }
   #top > footer [style*="17vw"] + div > span:nth-child(2) { grid-column: 1 / -1; }
   #top > footer [style*="17vw"] + div > a { grid-area: 1 / 2; white-space: nowrap; }
+}
+
+@media (max-width: 760px) {
+  /* Reframe the same collage around a live, centered column of copy. */
+  #top #pricing div:has(> div > .cxctabtn) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center !important;
+    width: 100%;
+    aspect-ratio: auto !important;
+    min-height: clamp(11.75rem, 44vw, 17rem) !important;
+    isolation: isolate;
+    background-size: 420% auto !important;
+    background-position: 47% 32% !important;
+  }
+  #top #pricing div:has(> div > .cxctabtn)::before,
+  #top #pricing div:has(> div > .cxctabtn)::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    width: 29%;
+    pointer-events: none;
+    background-image: inherit;
+    background-repeat: no-repeat;
+    background-size: auto min(100%, 56vw);
+  }
+  #top #pricing div:has(> div > .cxctabtn)::before {
+    left: 0;
+    background-position: 8% bottom;
+    mask-image: linear-gradient(to right, black 82%, transparent);
+  }
+  #top #pricing div:has(> div > .cxctabtn)::after {
+    right: 0;
+    background-position: 98% bottom;
+    mask-image: linear-gradient(to left, black 82%, transparent);
+  }
+  #top #pricing div:has(> div > .cxctabtn) > span:nth-of-type(2) {
+    display: none;
+  }
+  #top #pricing div:has(> .cxctabtn) {
+    box-sizing: border-box;
+    width: min(58%, 20rem);
+    min-width: 0;
+    margin: 0 !important;
+    padding: 1.25rem 0 !important;
+    text-align: center;
+  }
+  #top #pricing div:has(> .cxctabtn) h3 {
+    font-size: clamp(1.375rem, 6vw, 2.375rem) !important;
+    line-height: 1.03 !important;
+    white-space: normal !important;
+  }
+  #top #pricing div:has(> .cxctabtn) p {
+    font-size: clamp(.875rem, 2.9vw, 1rem) !important;
+    line-height: 1.3;
+    text-wrap: balance;
+    margin: .5rem 0 .875rem !important;
+  }
+  #top #pricing .cxctabtn {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-height: 44px;
+    justify-content: center;
+    gap: .4rem !important;
+    padding: .375rem .375rem .375rem .8rem !important;
+    font-size: clamp(.8125rem, 2.8vw, 1rem) !important;
+    line-height: 1.15;
+  }
+  #top #pricing .cxctaarrow {
+    flex: none;
+    width: 1.75rem !important;
+    height: 1.75rem !important;
+  }
 }
