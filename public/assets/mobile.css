@@ -467,7 +467,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-to
     content: "";
     position: absolute;
     inset-block: 0;
-    width: 29%;
+    width: 26%;
     pointer-events: none;
     background-image: inherit;
     background-repeat: no-repeat;
@@ -475,7 +475,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-to
   }
   #top #pricing div:has(> div > .cxctabtn)::before {
     left: 0;
-    background-position: 8% bottom;
+    background-position: 9% bottom;
     mask-image: linear-gradient(to right, black 82%, transparent);
   }
   #top #pricing div:has(> div > .cxctabtn)::after {
@@ -510,8 +510,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-to
     max-width: 100%;
     min-height: 44px;
     justify-content: center;
-    gap: .4rem !important;
-    padding: .375rem .375rem .375rem .8rem !important;
+    gap: .25rem !important;
+    padding: .375rem .375rem .375rem .625rem !important;
     font-size: clamp(.8125rem, 2.8vw, 1rem) !important;
     line-height: 1.15;
   }
