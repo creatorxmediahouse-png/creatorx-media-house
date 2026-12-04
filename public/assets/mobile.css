@@ -484,6 +484,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-to
   #top #pricing .cxprice {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
+  /* Clip the oversized decorative letter without creating an internal
+     scrollport that can move when the plan link receives focus. */
+  #top #pricing .cxpcard { overflow: clip !important; }
   #top #pricing div:has(> .cxctabtn) h3 { font-size: 41.16px !important; }
   #top #pricing .cxctabtn { white-space: nowrap; }
 }
