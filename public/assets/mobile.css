@@ -70,7 +70,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-to
     #top section [style*="grid-template-columns: repeat(3,"] { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
     #top section .cxnstats { grid-template-columns: 1fr !important; }
     #top section .cxmanstats { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
-    #top section .cxsvcgrid, #top section .cxprice, #top section .cxnextg,
+    #top section .cxsvcgrid, #top section .cxnextg,
     #top section .cxprocx, #top section .cxworkg { grid-template-columns: 1fr !important; }
     #top section .cxfootgrid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
     #top .cxworkg > .cxwork { min-height: 300px !important; }
@@ -206,8 +206,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-to
     #top .cxaw { grid-template-columns: minmax(0, 1fr) !important; }
     #top .cxfcards { grid-template-columns: minmax(0, 1fr) !important; }
     #top .cxarch .cxfile { min-height: 340px !important; }
-    #top #awards .cxpasses { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 12px !important; }
-    #top #awards .cxpass { width: 100% !important; min-width: 0 !important; flex: 1 1 auto !important; transform: none !important; }
     #top .cxbook { gap: 6px !important; }
     #top .cxnums, #top .cxmanstats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
     #top .cxrule { grid-template-columns: 38px minmax(0, 1fr) 30px !important; }
@@ -449,82 +447,43 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-to
   #top > footer [style*="17vw"] + div > a { grid-area: 1 / 2; white-space: nowrap; }
 }
 
-@media (max-width: 760px) {
-  /* Use the original sky as the backdrop. Fit each subject by width so its
-     proportions and the space for the copy survive changes in banner height. */
-  #top #pricing div:has(> div > .cxctabtn) {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr);
-    place-items: center !important;
-    width: 100%;
-    aspect-ratio: auto !important;
-    min-height: clamp(14.25rem, 55vw, 17rem) !important;
-    isolation: isolate;
-    background-size: 265% auto !important;
-    background-position: 47% top !important;
+/* The approved phone composition matches the original 980px layout with
+   5% gutters. Scale the existing content in normal flow, including its
+   typography and artwork. Leave the viewport-wide pixel strips unscaled. */
+@media (max-width: 820px) {
+  #top :is(#awards, #pricing, #testimonials) {
+    container-type: inline-size;
+    padding-block: 3.2% !important;
   }
-  #top #pricing div:has(> div > .cxctabtn)::before,
-  #top #pricing div:has(> div > .cxctabtn)::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    width: min(25%, calc(40% - 3.45rem));
-    aspect-ratio: 0.68;
-    pointer-events: none;
-    background-image: inherit;
-    background-repeat: no-repeat;
-    background-size: auto 100%;
-    mask-image: var(--side-fade), linear-gradient(to bottom, transparent, black 5%);
-    mask-composite: intersect;
+  #top :is(#awards, #pricing) { padding-inline: 5% !important; }
+  #top #testimonials { padding-inline: 0 !important; }
+
+  #awards > div:has(.cxpasses),
+  #pricing > div:has(.cxprice, .cxctabtn) {
+    zoom: tan(atan2(100cqi, 882px));
   }
-  #top #pricing div:has(> div > .cxctabtn)::before {
-    left: 0;
-    background-position: left bottom;
-    --side-fade: linear-gradient(to right, black 86%, transparent);
+  #testimonials > div:has(h2, .cxtrow) {
+    zoom: tan(atan2(100cqi, 980px));
   }
-  #top #pricing div:has(> div > .cxctabtn)::after {
-    right: 0;
-    background-position: right bottom;
-    --side-fade: linear-gradient(to left, black 82%, transparent);
+  #testimonials > div:has(h2) { padding-inline: 5% !important; }
+
+  #top #awards div:has(> h2 + p) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .75fr) !important;
+    gap: 39px !important;
+    margin-bottom: 33px !important;
   }
-  #top #pricing div:has(> div > .cxctabtn) > span:nth-of-type(2) {
-    display: none;
+  #top #awards h2 { font-size: 58.8px !important; }
+  #top #awards .cxsigrow { gap: 29px !important; }
+
+  #top #testimonials div:has(> h2 + .cxnumc) {
+    grid-template-columns: minmax(0, 1fr) auto !important;
   }
-  #top #pricing div:has(> .cxctabtn) {
-    box-sizing: border-box;
-    width: min(72%, 21rem);
-    min-width: 0;
-    margin: 0 !important;
-    padding: 1.4rem 0 1.75rem !important;
-    text-align: center;
+  #top #testimonials h2 { font-size: 56.84px !important; }
+
+  #top #pricing h2 { font-size: 49px !important; }
+  #top #pricing .cxprice {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
-  #top #pricing div:has(> .cxctabtn) h3 {
-    font-size: clamp(1.625rem, 7vw, 2.375rem) !important;
-    line-height: 1.03 !important;
-    white-space: nowrap !important;
-  }
-  #top #pricing div:has(> .cxctabtn) p {
-    max-width: 26ch;
-    font-size: clamp(.875rem, 3.35vw, 1rem) !important;
-    line-height: 1.4;
-    text-wrap: balance;
-    margin: .625rem auto 1rem !important;
-  }
-  #top #pricing .cxctabtn {
-    box-sizing: border-box;
-    max-width: 100%;
-    min-height: 44px;
-    justify-content: center;
-    flex-wrap: nowrap;
-    white-space: nowrap;
-    gap: .5rem !important;
-    padding: .375rem .375rem .375rem .875rem !important;
-    font-size: clamp(.875rem, 3.25vw, 1rem) !important;
-    line-height: 1.15;
-  }
-  #top #pricing .cxctaarrow {
-    flex: none;
-    width: 1.75rem !important;
-    height: 1.75rem !important;
-  }
+  #top #pricing div:has(> .cxctabtn) h3 { font-size: 41.16px !important; }
+  #top #pricing .cxctabtn { white-space: nowrap; }
 }
