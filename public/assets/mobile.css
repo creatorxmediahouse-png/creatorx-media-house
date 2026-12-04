@@ -450,69 +450,76 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-to
 }
 
 @media (max-width: 760px) {
-  /* Reframe the same collage around a live, centered column of copy. */
+  /* Use the original sky as the backdrop. Fit each subject by width so its
+     proportions and the space for the copy survive changes in banner height. */
   #top #pricing div:has(> div > .cxctabtn) {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr);
     place-items: center !important;
     width: 100%;
     aspect-ratio: auto !important;
-    min-height: clamp(11.75rem, 44vw, 17rem) !important;
+    min-height: clamp(14.25rem, 55vw, 17rem) !important;
     isolation: isolate;
-    background-size: 420% auto !important;
-    background-position: 47% 32% !important;
+    background-size: 265% auto !important;
+    background-position: 47% top !important;
   }
   #top #pricing div:has(> div > .cxctabtn)::before,
   #top #pricing div:has(> div > .cxctabtn)::after {
     content: "";
     position: absolute;
-    inset-block: 0;
+    bottom: 0;
     width: 26%;
+    aspect-ratio: 0.68;
     pointer-events: none;
     background-image: inherit;
     background-repeat: no-repeat;
-    background-size: auto min(100%, 56vw);
+    background-size: auto 100%;
+    mask-image: var(--side-fade), linear-gradient(to bottom, transparent, black 5%);
+    mask-composite: intersect;
   }
   #top #pricing div:has(> div > .cxctabtn)::before {
     left: 0;
-    background-position: 9% bottom;
-    mask-image: linear-gradient(to right, black 82%, transparent);
+    background-position: left bottom;
+    --side-fade: linear-gradient(to right, black 86%, transparent);
   }
   #top #pricing div:has(> div > .cxctabtn)::after {
     right: 0;
-    background-position: 98% bottom;
-    mask-image: linear-gradient(to left, black 82%, transparent);
+    background-position: right bottom;
+    --side-fade: linear-gradient(to left, black 82%, transparent);
   }
   #top #pricing div:has(> div > .cxctabtn) > span:nth-of-type(2) {
     display: none;
   }
   #top #pricing div:has(> .cxctabtn) {
     box-sizing: border-box;
-    width: min(58%, 20rem);
+    width: min(72%, 21rem);
     min-width: 0;
     margin: 0 !important;
-    padding: 1.25rem 0 !important;
+    padding: 1.4rem 0 1.75rem !important;
     text-align: center;
   }
   #top #pricing div:has(> .cxctabtn) h3 {
-    font-size: clamp(1.375rem, 6vw, 2.375rem) !important;
+    font-size: clamp(1.625rem, 7vw, 2.375rem) !important;
     line-height: 1.03 !important;
-    white-space: normal !important;
+    white-space: nowrap !important;
   }
   #top #pricing div:has(> .cxctabtn) p {
-    font-size: clamp(.875rem, 2.9vw, 1rem) !important;
-    line-height: 1.3;
+    max-width: 26ch;
+    font-size: clamp(.875rem, 3.35vw, 1rem) !important;
+    line-height: 1.4;
     text-wrap: balance;
-    margin: .5rem 0 .875rem !important;
+    margin: .625rem auto 1rem !important;
   }
   #top #pricing .cxctabtn {
     box-sizing: border-box;
     max-width: 100%;
     min-height: 44px;
     justify-content: center;
-    gap: .25rem !important;
-    padding: .375rem .375rem .375rem .625rem !important;
-    font-size: clamp(.8125rem, 2.8vw, 1rem) !important;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    gap: .5rem !important;
+    padding: .375rem .375rem .375rem .875rem !important;
+    font-size: clamp(.875rem, 3.25vw, 1rem) !important;
     line-height: 1.15;
   }
   #top #pricing .cxctaarrow {
