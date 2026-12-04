@@ -1,6 +1,6 @@
--- CreatorX Media House: public enquiry and studio booking storage.
--- Public access is limited to inserts; only occupied date/time values are readable.
--- Personal contact details are never selectable with the publishable API key.
+-- CreatorX Media House: private contact enquiry and studio booking storage.
+-- All access is server-side through the Supabase secret key. No public table grants or policies.
+-- The public website never receives direct read access to customer details.
 
 create table if not exists public.contact_submissions (
   id uuid primary key default gen_random_uuid(),
@@ -8,7 +8,7 @@ create table if not exists public.contact_submissions (
   name text not null check (char_length(btrim(name)) between 1 and 120),
   email text not null check (
     char_length(email) <= 254 and
-    email ~* '^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$'
+    email ~* '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'
   ),
   brief text,
   services text[] not null default '{}',
@@ -28,7 +28,7 @@ create table if not exists public.studio_bookings (
   name text not null check (char_length(btrim(name)) between 1 and 120),
   email text not null check (
     char_length(email) <= 254 and
-    email ~* '^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$'
+    email ~* '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'
   ),
   note text,
   client_timezone text,
@@ -43,40 +43,5 @@ alter table public.studio_bookings enable row level security;
 
 revoke all on table public.contact_submissions from public, anon, authenticated;
 revoke all on table public.studio_bookings from public, anon, authenticated;
-grant usage on schema public to anon;
-
-grant insert (reference, name, email, brief, services, budget, source)
-  on table public.contact_submissions to anon;
-
-grant insert (reference, booking_date, booking_time, name, email, note, client_timezone)
-  on table public.studio_bookings to anon;
-
-grant select (booking_date, booking_time)
-  on table public.studio_bookings to anon;
-
-drop policy if exists "Anyone can submit a website enquiry" on public.contact_submissions;
-create policy "Anyone can submit a website enquiry"
-  on public.contact_submissions
-  for insert to anon
-  with check (source = 'website');
-
-drop policy if exists "Anyone can request an available studio slot" on public.studio_bookings;
-create policy "Anyone can request an available studio slot"
-  on public.studio_bookings
-  for insert to anon
-  with check (
-    booking_date >= (now() at time zone 'Asia/Dubai')::date
-    and booking_date <= (now() at time zone 'Asia/Dubai')::date + 90
-    and char_length(btrim(name)) between 1 and 120
-    and char_length(email) <= 254
-    and email ~* '^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$'
-  );
-
-drop policy if exists "Public can see reserved studio times only" on public.studio_bookings;
-create policy "Public can see reserved studio times only"
-  on public.studio_bookings
-  for select to anon
-  using (
-    booking_date >= (now() at time zone 'Asia/Dubai')::date
-    and booking_date <= (now() at time zone 'Asia/Dubai')::date + 90
-  );
+grant all privileges on table public.contact_submissions to service_role;
+grant all privileges on table public.studio_bookings to service_role;
