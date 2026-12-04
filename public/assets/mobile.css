@@ -468,7 +468,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-to
     content: "";
     position: absolute;
     bottom: 0;
-    width: 26%;
+    width: min(25%, calc(40% - 3.45rem));
     aspect-ratio: 0.68;
     pointer-events: none;
     background-image: inherit;
