@@ -5,6 +5,10 @@ const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
 const publicOperations = new Set(["get_booking_availability"]);
 const privilegedOperations = new Set([
+  "booking_admin_mfa_read",
+  "booking_admin_mfa_write",
+  "booking_admin_mfa_activate",
+  "booking_admin_mfa_consume",
   "consume_booking_rate_limit",
   "create_booking",
   "create_booking_request",
