@@ -64,6 +64,53 @@ export default function BookingClient() {
     return () => { active = false; };
   }, [timezone]);
 
+  useEffect(() => {
+    let active = true;
+
+    const refreshAvailability = async () => {
+      try {
+        const response = await fetch('/api/booking/availability?days=15&timezone=' + encodeURIComponent(timezone), { cache: 'no-store' });
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok || !body.ok || !Array.isArray(body.days) || !active) return;
+
+        const updated = body as Availability & { ok: boolean };
+        setAvailability(updated);
+        setAvailabilityError('');
+        setSelectedDate(current => current && updated.days.some(day => day.date === current && day.available)
+          ? current
+          : (updated.days.find(day => day.available)?.date || ''));
+        setSelectedSlot(current => current && updated.days.some(day =>
+          day.slots.some(slot => slot.startAt === current.startAt)
+        ) ? current : null);
+      } catch {
+        // Keep the last good calendar visible during a temporary refresh failure.
+      }
+    };
+
+    let channel: BroadcastChannel | null = null;
+    if (typeof BroadcastChannel !== 'undefined') {
+      channel = new BroadcastChannel('creatorx-availability');
+      channel.onmessage = event => {
+        if (event.data?.type === 'settings-updated') void refreshAvailability();
+      };
+    }
+
+    const onFocus = () => { void refreshAvailability(); };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') void refreshAvailability();
+    };
+
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    return () => {
+      active = false;
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      channel?.close();
+    };
+  }, [timezone]);
+
   const selectedDay = useMemo(() => availability?.days.find(day => day.date === selectedDate) || null, [availability, selectedDate]);
   const monthLabel = useMemo(() => {
     const first = availability?.days[0]?.date; const last = availability?.days.at(-1)?.date;
