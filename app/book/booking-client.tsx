@@ -186,6 +186,10 @@ export default function BookingClient({ embedded = false }: { embedded?: boolean
               </button>;
             })}</div>
           )}
+          {embedded && !isDone && step === 1 && !requestOpen && <div className="cx-book-embed-request">
+            <span>None of these work for you?</span>
+            <button type="button" onClick={()=>{setRequestOpen(true);setRequestResult(null);setStep(3);setError('');}}>Request a time <b>→</b></button>
+          </div>}
           <div className="cx-book-footnote"><span>Times shown in <b>{timezone.replaceAll('_',' ')}</b></span><span>Live availability · {availability?.meetingDurationMinutes ?? 30}-minute meetings</span></div>
         </div>}
         {!isDone && step===2 && <div className="cx-book-step">
@@ -215,7 +219,7 @@ export default function BookingClient({ embedded = false }: { embedded?: boolean
           <button className="cx-book-text-button" type="button" onClick={()=>{setResult(null);setSelectedSlot(null);setStep(1);setName('');setEmail('');setPhone('');setCompany('');setPurpose('');}}>Book another call</button>
         </div>}
         {requestOpen&&!requestResult&&<div className="cx-book-step">
-          <div className="cx-book-step-heading"><div><span>ALTERNATIVE TIME</span><h3>Request a time</h3></div><button type="button" className="cx-book-text-button" onClick={()=>{setRequestOpen(false);setError('');}}>← Back</button></div>
+          <div className="cx-book-step-heading"><div><span>ALTERNATIVE TIME</span><h3>Request a time</h3></div><button type="button" className="cx-book-text-button" onClick={()=>{setRequestOpen(false);setStep(1);setError('');}}>← Back</button></div>
           <p className="cx-book-request-copy">None of these work for you? Tell us what does. This is a request only — the time is not confirmed until our team replies.</p>
           <form className="cx-book-form" onSubmit={submitTimeRequest}>
             <label>Preferred date <small>Optional</small><input type="date" value={requestDate} onChange={e=>setRequestDate(e.target.value)}/></label>
@@ -233,7 +237,7 @@ export default function BookingClient({ embedded = false }: { embedded?: boolean
           <div className="cx-book-success-mark">✓</div><span>REQUEST RECEIVED · PENDING</span><h3>We’ll find a time.</h3>
           <p>Your preferred time has been saved as a pending request. The CreatorX team will contact you to confirm.</p>
           <div className="cx-book-success-meta"><b>Request reference</b><code>{requestResult.ref}</code></div>
-          <button className="cx-book-text-button" type="button" onClick={()=>{setRequestResult(null);setRequestOpen(false);setRequestDate('');setRequestTime('');setRequestNote('');setError('');}}>Back to calendar</button>
+          <button className="cx-book-text-button" type="button" onClick={()=>{setRequestResult(null);setRequestOpen(false);setRequestDate('');setRequestTime('');setRequestNote('');setStep(1);setError('');}}>Back to calendar</button>
         </div>}
       </section>
       {!embedded && (<>
