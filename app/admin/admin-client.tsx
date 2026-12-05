@@ -20,6 +20,11 @@ type Settings = {
 };
 type BlockedDate = { blocked_date: string; reason: string };
 type Data = { bookings: Booking[]; requests: TimeRequest[]; settings: Settings };
+type BriefSubmission = {
+  id: string; reference: string; name: string; email: string;
+  brief: string | null; services: string[]; budget: string | null;
+  source: string; created_at: string;
+};
 const WEEKDAYS = [{ value: 1, label: 'Mon' }, { value: 2, label: 'Tue' }, { value: 3, label: 'Wed' }, { value: 4, label: 'Thu' }, { value: 5, label: 'Fri' }, { value: 6, label: 'Sat' }, { value: 7, label: 'Sun' }];
 const TZONES = ['Asia/Kolkata', 'Asia/Dubai', 'Europe/London', 'Europe/Paris', 'America/New_York', 'America/Los_Angeles', 'Asia/Singapore', 'Australia/Sydney', 'UTC'];
 const dateTime = (value: string, timezone: string) => new Intl.DateTimeFormat('en-IN', { timeZone: timezone, dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
@@ -37,6 +42,8 @@ export default function AdminClient() {
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [data, setData] = useState<Data | null>(null);
+  const [briefs, setBriefs] = useState<BriefSubmission[]>([]);
+  const [briefTotal, setBriefTotal] = useState(0);
   const [blocked, setBlocked] = useState<BlockedDate[]>([]);
   const [loading, setLoading] = useState(false);
   const [savingSettings, setSavingSettings] = useState(false);
@@ -44,7 +51,7 @@ export default function AdminClient() {
   const [notice, setNotice] = useState('');
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('all');
-  const [tab, setTab] = useState<'bookings'|'requests'|'availability'>('bookings');
+  const [tab, setTab] = useState<'bookings'|'requests'|'briefs'|'availability'>('bookings');
   const [settings, setSettings] = useState<Settings | null>(null);
   const [blockDate, setBlockDate] = useState('');
   const [blockReason, setBlockReason] = useState('Unavailable');
@@ -55,18 +62,25 @@ export default function AdminClient() {
     setLoading(true);
     setError('');
     try {
-      const [bookingResponse, settingsResponse] = await Promise.all([
+      const [bookingResponse, settingsResponse, briefResponse] = await Promise.all([
         fetch('/api/admin/bookings?status=all', { cache: 'no-store' }),
         fetch('/api/admin/settings', { cache: 'no-store' }),
+        fetch('/api/admin/briefs', { cache: 'no-store' }),
       ]);
-      const [bookingBody, settingsBody] = await Promise.all([bookingResponse.json(), settingsResponse.json()]);
-      if (bookingResponse.status === 401 || settingsResponse.status === 401) {
+      const [bookingBody, settingsBody, briefBody] = await Promise.all([bookingResponse.json(), settingsResponse.json(), briefResponse.json()]);
+      if (bookingResponse.status === 401 || settingsResponse.status === 401 || briefResponse.status === 401) {
         setAuthenticated(false);
         setData(null);
+        setBriefs([]);
+        setBriefTotal(0);
         return;
       }
-      if (!bookingResponse.ok || !bookingBody.ok || !settingsResponse.ok || !settingsBody.ok) throw new Error(bookingBody.error || settingsBody.error || 'Could not load admin data.');
+      if (!bookingResponse.ok || !bookingBody.ok || !settingsResponse.ok || !settingsBody.ok || !briefResponse.ok || !briefBody.ok) {
+        throw new Error(bookingBody.error || settingsBody.error || briefBody.error || 'Could not load admin data.');
+      }
       setData({ bookings: bookingBody.bookings || [], requests: bookingBody.requests || [], settings: bookingBody.settings });
+      setBriefs(Array.isArray(briefBody.briefs) ? briefBody.briefs : []);
+      setBriefTotal(Number(briefBody.total || 0));
       setSettings(settingsBody.settings);
       setBlocked(settingsBody.blockedDates || []);
       setAuthenticated(true);
@@ -99,6 +113,15 @@ export default function AdminClient() {
     });
   }, [data, query, status]);
 
+  const filteredBriefs = useMemo(() => {
+    const search = query.trim().toLowerCase();
+    if (!search) return briefs;
+    return briefs.filter(brief => [
+      brief.name, brief.email, brief.reference, brief.brief || '',
+      brief.budget || '', (brief.services || []).join(' '),
+    ].join(' ').toLowerCase().includes(search));
+  }, [briefs, query]);
+
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoginError('');
@@ -121,6 +144,8 @@ export default function AdminClient() {
     await fetch('/api/admin/auth', { method: 'DELETE' });
     setAuthenticated(false);
     setData(null);
+    setBriefs([]);
+    setBriefTotal(0);
     setNotice('You have signed out.');
   }
 
@@ -260,7 +285,7 @@ export default function AdminClient() {
     <div className="cx-admin-shell">
       <header className="cx-admin-header">
         <div><div className="cx-admin-brand">CREATORX <span>·</span> OPERATIONS</div><h1>Booking <em>dashboard</em></h1></div>
-        <div className="cx-admin-header-actions"><a href="/book" target="_blank" rel="noreferrer">Open booking page ↗</a><button onClick={signOut}>Sign out</button></div>
+        <div className="cx-admin-header-actions"><a href="/#contact">Open public booking section ↗</a><button onClick={signOut}>Sign out</button></div>
       </header>
 
       <div className="cx-admin-stats">
@@ -269,11 +294,13 @@ export default function AdminClient() {
         <div><span>COMPLETED</span><strong>{completed}</strong></div>
         <div><span>CANCELLED</span><strong>{cancelled}</strong></div>
         <div><span>PENDING REQUESTS</span><strong>{(data?.requests || []).filter(r => r.status === 'pending').length}</strong></div>
+        <div><span>NEW BRIEFS</span><strong>{briefTotal}</strong></div>
       </div>
 
       <nav className="cx-admin-tabs">
         <button className={tab === 'bookings' ? 'active' : ''} onClick={() => setTab('bookings')}>Bookings</button>
         <button className={tab === 'requests' ? 'active' : ''} onClick={() => setTab('requests')}>Time requests <i>{(data?.requests || []).filter(r => r.status === 'pending').length}</i></button>
+        <button className={tab === 'briefs' ? 'active' : ''} onClick={() => setTab('briefs')}>New Brief Access <i>{briefTotal}</i></button>
         <button className={tab === 'availability' ? 'active' : ''} onClick={() => setTab('availability')}>Availability settings</button>
         <button className="cx-admin-refresh" onClick={() => void load()} disabled={loading}>{loading ? 'Refreshing…' : '↻ Refresh'}</button>
       </nav>
@@ -310,6 +337,41 @@ export default function AdminClient() {
               ))}
             </div>
           )}
+        </section>
+      )}
+
+      {tab === 'briefs' && (
+        <section className="cx-admin-section">
+          <div className="cx-admin-section-head">
+            <div><span>DIRECT PROJECT ENQUIRIES</span><h2>New Brief Access</h2></div>
+            <div className="cx-admin-filters">
+              <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search name, email, service, brief…" />
+            </div>
+          </div>
+          {filteredBriefs.length ? (
+            <div className="cx-admin-brief-list">
+              {filteredBriefs.map(brief => (
+                <article className="cx-admin-brief" key={brief.id}>
+                  <div className="cx-admin-brief-date">
+                    <b>{new Date(brief.created_at).getDate().toString().padStart(2, '0')}</b>
+                    <span>{new Intl.DateTimeFormat('en-IN', { month: 'short', year: 'numeric' }).format(new Date(brief.created_at))}</span>
+                  </div>
+                  <div className="cx-admin-brief-main">
+                    <div className="cx-admin-person"><strong>{brief.name}</strong><span className="cx-admin-status pending">NEW BRIEF</span></div>
+                    <a href={'mailto:' + brief.email}>{brief.email}</a>
+                    <div className="cx-admin-booking-meta">{new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(brief.created_at))} · {brief.budget || 'Budget not specified'}</div>
+                    <div className="cx-admin-detail-line">{brief.services?.length ? brief.services.join(' · ') : 'Services not specified'}</div>
+                    <p className="cx-admin-brief-copy">{brief.brief?.trim() || 'No additional project notes.'}</p>
+                    <div className="cx-admin-integration-line">Reference: {brief.reference}</div>
+                  </div>
+                  <div className="cx-admin-brief-actions">
+                    <a href={'mailto:' + brief.email + '?subject=' + encodeURIComponent('Re: your CreatorX project brief')}>Reply ↗</a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : <div className="cx-admin-empty">{briefs.length ? 'No briefs match this search.' : 'No project briefs have been submitted yet.'}</div>}
+          <div className="cx-admin-brief-count">Showing the newest {briefs.length} of {briefTotal} submissions.</div>
         </section>
       )}
 

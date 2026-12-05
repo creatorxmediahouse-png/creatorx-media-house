@@ -18,7 +18,7 @@ function displayTime(iso: string, timezone: string) {
   return new Intl.DateTimeFormat('en-IN', { timeZone: timezone, hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
 }
 
-export default function BookingClient() {
+export default function BookingClient({ embedded = false }: { embedded?: boolean }) {
   const [timezone, setTimezone] = useState('Asia/Kolkata');
   const [availability, setAvailability] = useState<Availability | null>(null);
   const [loadingAvailability, setLoadingAvailability] = useState(true);
@@ -156,13 +156,15 @@ export default function BookingClient() {
   const isDone = Boolean(result?.ok);
 
   return (
-    <div className="cx-book-shell">
-      <a className="cx-book-back" href="/">← Back to CreatorX</a>
+    <div className={'cx-book-shell' + (embedded ? ' is-embedded' : '')}>
+      {!embedded && <a className="cx-book-back" href="/">← Back to CreatorX</a>}
+      {!embedded && (
       <header className="cx-book-intro">
         <div className="cx-book-eyebrow"><span className="cx-book-pulse" /> CREATORX MEDIA HOUSE · LET’S TALK</div>
         <h1>Good work starts<br /><em>with a conversation.</em></h1>
         <p>Tell us what you’re building. We’ll bring the right people, ideas and next steps to the table.</p>
       </header>
+      )}
       <section className="cx-book-panel" aria-labelledby="cx-book-title">
         <div className="cx-book-panel-head">
           <div><span className="cx-book-kicker">BOOK A DISCOVERY CALL</span><h2>{availability?.meetingDurationMinutes ?? 30} min <i>·</i> Zoom <i>·</i> Free</h2><p>One focused conversation. No pressure, no obligation.</p></div>
@@ -234,8 +236,10 @@ export default function BookingClient() {
           <button className="cx-book-text-button" type="button" onClick={()=>{setRequestResult(null);setRequestOpen(false);setRequestDate('');setRequestTime('');setRequestNote('');setError('');}}>Back to calendar</button>
         </div>}
       </section>
+      {!embedded && (<>
       <div className="cx-book-alternative"><div><span>CAN’T MAKE THESE TIMES?</span><h2>None of these work for you?</h2><p>Send your preferred date and time. We’ll review it and get back to you.</p></div><button type="button" onClick={()=>{setRequestOpen(true);setRequestResult(null);setStep(3);setError('');}}>Request a time <b>→</b></button></div>
       <footer className="cx-book-footer"><span>CREATORX MEDIA HOUSE</span><a href="mailto:hello@creatorxmedia.com">hello@creatorxmedia.com</a></footer>
+      </>)}
     </div>
   );
 }
