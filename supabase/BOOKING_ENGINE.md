@@ -25,6 +25,18 @@ RLS is enabled on these public tables and direct table access is revoked from br
 
 Booking creation validates the configured timezone, working days, time window, advance notice, daily limit, blocked dates and overlap inside a Postgres transaction with an advisory lock and idempotency key. Rate-limit buckets store a salted hash of the requester address rather than raw IPs.
 
+## Booking Admin two-factor authentication
+
+The private `/admin` dashboard requires the existing admin password and a six-digit TOTP code from an authenticator app. On first successful password entry, it creates a pending authenticator enrollment and displays a locally generated QR code plus a manual setup key. The admin session cookie is issued only after the first TOTP code is verified.
+
+- TOTP secrets are encrypted with AES-256-GCM in the Next.js server using a key derived from `BOOKING_SESSION_SECRET`; only ciphertext is stored in `public.booking_admin_mfa`.
+- The dedicated `creatorx-admin-mfa` Edge Function accepts only the four MFA storage/verification RPCs and authenticates the server-only `BOOKING_API_TOKEN`. It is separate from the existing booking Edge Function.
+- TOTP uses SHA-1, six digits and 30-second steps, with a one-step clock-skew allowance. Database functions prevent reusing the same time step.
+- The admin session signature uses a distinct purpose prefix and is not issued until TOTP succeeds. Every `/api/admin/*` data route continues to require that session.
+- Supported authenticator apps include Google Authenticator and Microsoft Authenticator.
+
+The new Edge Function must be deployed with JWT verification disabled because it performs its own bearer-token verification. Apply the `lock_booking_admin_totp_rpc` migration before enabling this flow so the SECURITY DEFINER MFA RPCs are executable only by `service_role`. The existing booking Edge Function and public visitor booking flow do not need to change.
+
 ## Default availability
 
 The initial configuration is Asia/Kolkata, Monday–Friday, 10:00–18:00, 30-minute meetings, 30-minute slot intervals, 15-minute buffer, 120-minute minimum notice, 60-day advance window and six bookings per day. All are editable in the admin dashboard.
