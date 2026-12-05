@@ -21,13 +21,49 @@ export const metadata: Metadata = {
 
 const pageSchema = {
   "@context": "https://schema.org",
-  "@type": "AboutPage",
-  name: "About CreatorX Media House",
-  url: pageUrl,
-  description:
-    "About CreatorX Media House, a Dubai-based creative studio for brand strategy, video production, social media content and performance marketing.",
-  isPartOf: { "@id": `${siteUrl}/#website` },
-  mainEntity: { "@id": `${siteUrl}/#organization` },
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${siteUrl}/#organization`,
+      name: "CreatorX Media House",
+      alternateName: ["CreatorX", "Creator X", "Creator X Media House"],
+      url: `${siteUrl}/`,
+      logo: `${siteUrl}/assets/icon-512.png`,
+      email: "hello@creatorxmedia.com",
+      foundingDate: "2021",
+      description:
+        "CreatorX Media House is a Dubai-based creative studio combining brand strategy, video production, social media content and performance marketing.",
+      slogan: "We build brands that people remember — strategy, film and performance marketing under one roof.",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Dubai",
+        addressCountry: "AE",
+      },
+      areaServed: ["United Arab Emirates", "Worldwide"],
+      knowsAbout: [
+        "Brand strategy",
+        "Video production",
+        "Social media content",
+        "Performance marketing",
+        "Paid advertising",
+        "AI content",
+        "Podcast production",
+        "Search engine optimisation",
+        "Web design",
+        "Creator campaigns",
+        "Event coverage",
+      ],
+    },
+    {
+      "@type": "AboutPage",
+      name: "About CreatorX Media House",
+      url: pageUrl,
+      description:
+        "About CreatorX Media House, a Dubai-based creative studio for brand strategy, video production, social media content and performance marketing.",
+      isPartOf: { "@id": `${siteUrl}/#website` },
+      mainEntity: { "@id": `${siteUrl}/#organization` },
+    },
+  ],
 };
 
 const services = [
