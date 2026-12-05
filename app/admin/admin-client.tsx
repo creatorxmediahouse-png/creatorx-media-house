@@ -193,6 +193,15 @@ export default function AdminClient() {
       setSettings(saved);
       setData(current => current ? { ...current, settings: saved } : current);
       setNotice('Availability settings saved and verified.');
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          const channel = new BroadcastChannel('creatorx-availability');
+          channel.postMessage({ type: 'settings-updated' });
+          channel.close();
+        }
+      } catch {
+        // The public booking page also refreshes when it regains focus.
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Settings could not be saved. Please try again.');
     } finally {
