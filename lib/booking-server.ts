@@ -53,17 +53,27 @@ export async function checkBookingRateLimit(request: Request, scope: string, lim
 function safeEquals(left:string,right:string){const a=createHash('sha256').update(left).digest();const b=createHash('sha256').update(right).digest();return timingSafeEqual(a,b);}
 export function adminSessionValue(expiresAt:number){
  const secret=process.env.BOOKING_SESSION_SECRET;if(!secret)throw new Error('Admin authentication is not configured');
- const payload=String(expiresAt);return payload+'.'+createHmac('sha256',secret).update(payload).digest('base64url');
+ const payload=String(expiresAt);return payload+'.'+createHmac('sha256',secret).update('admin:'+payload).digest('base64url');
 }
-export function isAdminRequest(request:Request){
+function signedCookieValue(request:Request,name:string,purpose:string){
  const secret=process.env.BOOKING_SESSION_SECRET;if(!secret)return false;
  const cookieHeader=request.headers.get('cookie')||'';
- const cookie=cookieHeader.split(';').map(part=>part.trim()).find(part=>part.startsWith('creatorx_booking_admin='));
+ const cookie=cookieHeader.split(';').map(part=>part.trim()).find(part=>part.startsWith(name+'='));
  if(!cookie)return false;
- let value='';try{value=decodeURIComponent(cookie.slice('creatorx_booking_admin='.length));}catch{return false;}
+ let value='';try{value=decodeURIComponent(cookie.slice(name.length+1));}catch{return false;}
  const [expires,signature]=value.split('.');
- if(!expires||!signature||!/^\d+$/.test(expires)||Number(expires)<=Math.floor(Date.now()/1000))return false;
- return safeEquals(signature,createHmac('sha256',secret).update(expires).digest('base64url'));
+ if(!expires||!signature||!/^\\d+$/.test(expires)||Number(expires)<=Math.floor(Date.now()/1000))return false;
+ return safeEquals(signature,createHmac('sha256',secret).update(purpose+':'+expires).digest('base64url'));
+}
+export function isAdminRequest(request:Request){
+ return signedCookieValue(request,'creatorx_booking_admin','admin');
+}
+export function preAuthSessionValue(expiresAt:number){
+ const secret=process.env.BOOKING_SESSION_SECRET;if(!secret)throw new Error('Admin authentication is not configured');
+ const payload=String(expiresAt);return payload+'.'+createHmac('sha256',secret).update('preauth:'+payload).digest('base64url');
+}
+export function isAdminPreAuthRequest(request:Request){
+ return signedCookieValue(request,'creatorx_booking_admin_pre_auth','preauth');
 }
 export function errorMessage(error:unknown){
  if(error instanceof Error){
