@@ -1,10 +1,10 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 
-async function edgeRpc<T = unknown>(operation: string, args: Record<string, unknown> = {}, token?: string): Promise<T> {
+async function edgeRpc<T = unknown>(operation: string, args: Record<string, unknown> = {}, token?: string, functionName = 'creatorx-booking-api'): Promise<T> {
   const baseUrl = process.env.SUPABASE_URL?.replace(/\/+$/, '');
   const apiKey = process.env.SUPABASE_PUBLISHABLE_KEY;
   if (!baseUrl || !apiKey) throw new Error('Booking database is not configured');
-  const response = await fetch(baseUrl + '/functions/v1/creatorx-booking-api', {
+  const response = await fetch(baseUrl + '/functions/v1/' + functionName, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', apikey: apiKey, ...(token ? { Authorization: 'Bearer ' + token } : {}) },
     body: JSON.stringify({ operation, args }), cache: 'no-store',
@@ -25,6 +25,11 @@ export async function bookingRpc<T = unknown>(name: string, args: Record<string,
 }
 export async function publicBookingRpc<T = unknown>(name: string, args: Record<string, unknown> = {}): Promise<T> {
   return edgeRpc<T>(name, args);
+}
+export async function adminMfaRpc<T = unknown>(name: string, args: Record<string, unknown> = {}): Promise<T> {
+  const token = process.env.BOOKING_API_TOKEN;
+  if (!token) throw new Error('Booking backend is not configured');
+  return edgeRpc<T>(name, args, token, 'creatorx-admin-mfa');
 }
 export function validTimezone(value: unknown): value is string {
   if (typeof value !== 'string' || value.length > 80) return false;
