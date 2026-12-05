@@ -1,6 +1,16 @@
 'use client';
 
-import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Script from 'next/script';
+
+declare global {
+  interface Window {
+    QRCode?: {
+      new (element: HTMLElement, options: { text: string; width: number; height: number; correctLevel: number }): unknown;
+      CorrectLevel: { M: number };
+    };
+  }
+}
 
 type Booking = {
   id: string; reference: string; start_at: string; end_at: string; status: string;
@@ -36,6 +46,13 @@ export default function AdminClient() {
   const [checking, setChecking] = useState(true);
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
+  const [requiresTotp, setRequiresTotp] = useState(false);
+  const [requiresEnrollment, setRequiresEnrollment] = useState(false);
+  const [totpCode, setTotpCode] = useState('');
+  const [mfaSetupUri, setMfaSetupUri] = useState('');
+  const [mfaSecret, setMfaSecret] = useState('');
+  const [qrReady, setQrReady] = useState(false);
+  const qrRef = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<Data | null>(null);
   const [blocked, setBlocked] = useState<BlockedDate[]>([]);
   const [loading, setLoading] = useState(false);
@@ -78,6 +95,15 @@ export default function AdminClient() {
   }, []);
 
   useEffect(() => {
+    if (!mfaSetupUri || !qrReady || !qrRef.current || !window.QRCode) return;
+    qrRef.current.innerHTML = '';
+    new window.QRCode(qrRef.current, {
+      text: mfaSetupUri, width: 216, height: 216,
+      correctLevel: window.QRCode.CorrectLevel.M,
+    });
+  }, [mfaSetupUri, qrReady]);
+
+  useEffect(() => {
     fetch('/api/admin/auth', { cache: 'no-store' })
       .then(response => response.json())
       .then(body => {
@@ -108,11 +134,44 @@ export default function AdminClient() {
       });
       const body = await response.json().catch(() => ({}));
       if (!response.ok || !body.ok) throw new Error(body.error || 'Unable to sign in.');
+      if (body.requiresEnrollment) {
+        setRequiresEnrollment(true);
+        setRequiresTotp(false);
+        setMfaSetupUri(body.otpauthUri || '');
+        setMfaSecret(body.secret || '');
+        return;
+      }
+      if (body.requiresTotp) {
+        setRequiresTotp(true);
+        setRequiresEnrollment(false);
+        return;
+      }
+      throw new Error('The server did not complete the two-factor sign-in flow.');
+    } catch (cause) {
+      setLoginError(cause instanceof Error ? cause.message : 'Unable to sign in.');
+    }
+  }
+
+  async function verifyMfa(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLoginError('');
+    try {
+      const response = await fetch('/api/admin/auth', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: totpCode }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok || !body.ok) throw new Error(body.error || 'Authenticator verification failed.');
       setPassword('');
+      setTotpCode('');
+      setMfaSetupUri('');
+      setMfaSecret('');
+      setRequiresTotp(false);
+      setRequiresEnrollment(false);
       setAuthenticated(true);
       await load();
     } catch (cause) {
-      setLoginError(cause instanceof Error ? cause.message : 'Unable to sign in.');
+      setLoginError(cause instanceof Error ? cause.message : 'Authenticator verification failed.');
     }
   }
 
@@ -206,16 +265,43 @@ export default function AdminClient() {
   if (checking) return <div className="cx-admin-center">Checking admin session…</div>;
   if (!authenticated) return (
     <section className="cx-admin-login">
+      <Script src="/qrcode.min.js" strategy="afterInteractive" onLoad={() => setQrReady(true)} />
       <a href="/" className="cx-admin-back">← CreatorX Media House</a>
       <div className="cx-admin-brand">CREATORX <span>·</span> OPERATIONS</div>
       <h1>Booking<br /><em>dashboard.</em></h1>
       <p>Private access for managing discovery calls.</p>
-      <form onSubmit={signIn}>
-        <label>Admin password<input autoFocus type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} /></label>
-        {loginError && <div className="cx-admin-error">{loginError}</div>}
-        <button type="submit">Sign in <b>→</b></button>
-      </form>
-      <small>Protected CreatorX operations area</small>
+      {!requiresTotp && !requiresEnrollment ? (
+        <form onSubmit={signIn}>
+          <label>Admin password<input autoFocus type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} /></label>
+          {loginError && <div className="cx-admin-error">{loginError}</div>}
+          <button type="submit">Continue <b>→</b></button>
+        </form>
+      ) : (
+        <div className="cx-admin-mfa">
+          {requiresEnrollment ? (
+            <>
+              <h2>Set up your authenticator</h2>
+              <p>Scan this QR code with Google Authenticator, Microsoft Authenticator, or another TOTP app. Then enter the six-digit code it generates.</p>
+              <div ref={qrRef} aria-label="Authenticator setup QR code" style={{ background: '#fff', width: 232, minHeight: 232, padding: 8, margin: '18px auto', display: 'grid', placeItems: 'center' }} />
+              {!qrReady && <small>Preparing secure QR code…</small>}
+              <p style={{ wordBreak: 'break-all' }}>Manual setup key: <strong>{mfaSecret}</strong></p>
+            </>
+          ) : (
+            <>
+              <h2>Two-factor verification</h2>
+              <p>Enter the current six-digit code from your authenticator app.</p>
+            </>
+          )}
+          <form onSubmit={verifyMfa}>
+            <label>Authenticator code
+              <input autoFocus inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={totpCode} onChange={e => setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))} />
+            </label>
+            {loginError && <div className="cx-admin-error">{loginError}</div>}
+            <button type="submit" disabled={totpCode.length !== 6}>{requiresEnrollment ? 'Enable two-factor authentication' : 'Verify and sign in'} <b>→</b></button>
+          </form>
+        </div>
+      )}
+      <small>Protected CreatorX operations area · Authenticator required</small>
     </section>
   );
 
