@@ -39,6 +39,7 @@ export default function AdminClient() {
   const [data, setData] = useState<Data | null>(null);
   const [blocked, setBlocked] = useState<BlockedDate[]>([]);
   const [loading, setLoading] = useState(false);
+  const [savingSettings, setSavingSettings] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [query, setQuery] = useState('');
@@ -162,19 +163,41 @@ export default function AdminClient() {
 
   async function saveSettings(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!settings) return;
-    setError(''); setNotice('');
+    if (!settings || savingSettings) return;
+    setError('');
+    setNotice('');
+    setSavingSettings(true);
     try {
+      const payload: Settings = {
+        ...settings,
+        working_days: [...new Set(settings.working_days.map(Number))].sort((a, b) => a - b),
+        start_time: settings.start_time.slice(0, 5),
+        end_time: settings.end_time.slice(0, 5),
+      };
       const response = await fetch('/api/admin/settings', {
-        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(settings),
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+        cache: 'no-store',
+        body: JSON.stringify(payload),
       });
       const body = await response.json().catch(() => ({}));
-      if (!response.ok || !body.ok) throw new Error(body.error || 'Settings could not be saved.');
-      setSettings(body.settings);
-      setNotice('Availability settings saved.');
-      await load();
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Settings could not be saved.'); }
+      if (!response.ok || !body.ok) {
+        throw new Error(body.error || 'The server rejected the availability settings (HTTP ' + response.status + ').');
+      }
+      const saved = body.settings as Settings;
+      const savedDays = [...(saved?.working_days || [])].map(Number).sort((a, b) => a - b);
+      if (savedDays.length !== payload.working_days.length
+        || payload.working_days.some((day, index) => day !== savedDays[index])) {
+        throw new Error('The server did not return the weekdays you selected. Nothing was marked as saved.');
+      }
+      setSettings(saved);
+      setData(current => current ? { ...current, settings: saved } : current);
+      setNotice('Availability settings saved and verified.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Settings could not be saved. Please try again.');
+    } finally {
+      setSavingSettings(false);
+    }
   }
 
   async function addBlockedDate(event: FormEvent<HTMLFormElement>) {
@@ -305,7 +328,7 @@ export default function AdminClient() {
           <div className="cx-admin-section-head"><div><span>BOOKING RULES</span><h2>Availability settings</h2></div><p>Changes apply immediately to newly generated calendar availability.</p></div>
           <form className="cx-admin-settings" onSubmit={saveSettings}>
             <label>Working timezone<select value={settings.timezone} onChange={e => setSettings({...settings, timezone:e.target.value})}>{TZONES.map(zone=><option key={zone}>{zone}</option>)}</select></label>
-            <div className="cx-admin-field-group"><span>Working days</span><div className="cx-admin-weekdays">{WEEKDAYS.map(day=><label key={day.value} className={settings.working_days.includes(day.value)?'checked':''}><input type="checkbox" checked={settings.working_days.includes(day.value)} onChange={e=>setSettings({...settings,working_days:e.target.checked?[...settings.working_days,day.value]:settings.working_days.filter(v=>v!==day.value)})}/>{day.label}</label>)}</div></div>
+            <div className="cx-admin-field-group"><span>Working days</span><div className="cx-admin-weekdays">{WEEKDAYS.map(day=><label key={day.value} className={settings.working_days.includes(day.value)?'checked':''}><input type="checkbox" checked={settings.working_days.includes(day.value)} onChange={e=>setSettings(current=>current?{...current,working_days:e.target.checked?[...new Set([...current.working_days,day.value])].sort((a,b)=>a-b):current.working_days.filter(v=>v!==day.value)}:current)}/>{day.label}</label>)}</div></div>
             <div className="cx-admin-settings-grid">
               <label>Start time<input type="time" value={settings.start_time.slice(0,5)} onChange={e=>setSettings({...settings,start_time:e.target.value})}/></label>
               <label>End time<input type="time" value={settings.end_time.slice(0,5)} onChange={e=>setSettings({...settings,end_time:e.target.value})}/></label>
@@ -316,7 +339,7 @@ export default function AdminClient() {
               <label>Advance booking window (days)<input type="number" min="1" max="365" value={settings.max_advance_days} onChange={e=>setSettings({...settings,max_advance_days:Number(e.target.value)})}/></label>
               <label>Daily booking limit<input type="number" min="1" max="100" value={settings.daily_limit} onChange={e=>setSettings({...settings,daily_limit:Number(e.target.value)})}/></label>
             </div>
-            <button className="cx-admin-primary" type="submit">Save availability settings ↗</button>
+            <button className="cx-admin-primary" type="submit" disabled={savingSettings}>{savingSettings ? 'Saving and verifying…' : 'Save availability settings ↗'}</button>
           </form>
 
           <div className="cx-admin-blocked">
