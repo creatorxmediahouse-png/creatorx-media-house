@@ -45,6 +45,42 @@
 <!-- SEO CONFIG END -->
 
 
+<style id="creatorx-contact-layout-restore">
+  /* Keep the original two-column contact composition on desktop. */
+  #contact .cxcontact {
+    display: grid !important;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    gap: clamp(14px, 1.2vw, 20px) !important;
+    align-items: stretch !important;
+  }
+  #contact .cxcontact > div {
+    min-width: 0 !important;
+    width: 100%;
+  }
+  #contact .cxcontact > div:nth-child(2) {
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+  @media (max-width: 860px) {
+    #contact .cxcontact {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+  }
+  @media (max-width: 520px) {
+    #contact .cxcontact { gap: 14px !important; }
+    #contact .cx-booking-days,
+    #contact .cx-booking-times {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 7px !important;
+    }
+    #contact .cxfrow2 {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+  }
+</style>
 </head>
 <body>
 <a class="cx-skip-link" href="#work">Skip to selected work</a>
