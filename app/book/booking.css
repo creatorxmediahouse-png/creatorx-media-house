@@ -16,3 +16,41 @@
   .cx-book-page-embed .cx-book-times{grid-template-columns:repeat(3,minmax(0,1fr))}
   .cx-book-page-embed .cx-book-form-row{grid-template-columns:1fr}
 }
+
+/* Compact embedded calendar styled to match the original homepage contact panel. */
+.cx-book-page-embed .cx-book-panel{
+  padding:16px;
+  border-radius:26px;
+}
+.cx-book-page-embed .cx-book-panel-head{align-items:flex-start;gap:10px}
+.cx-book-page-embed .cx-book-panel-head h2{font-size:clamp(22px,2.1vw,28px);margin:5px 0 0}
+.cx-book-page-embed .cx-book-panel-head p{display:none}
+.cx-book-page-embed .cx-book-open-count{padding:7px 10px;border-radius:999px}
+.cx-book-page-embed .cx-book-open-count strong{font-size:22px}
+.cx-book-page-embed .cx-book-open-count span{font-size:9px}
+.cx-book-page-embed .cx-book-progress{margin:14px 0 13px;gap:8px}
+.cx-book-page-embed .cx-book-progress-step{padding-bottom:6px;gap:6px}
+.cx-book-page-embed .cx-book-progress-step span,
+.cx-book-page-embed .cx-book-progress-step b{font-size:9px}
+.cx-book-page-embed .cx-book-step-heading{align-items:center;margin:0 0 11px}
+.cx-book-page-embed .cx-book-step-heading h3{font-size:18px;margin:2px 0 0}
+.cx-book-page-embed .cx-book-step-heading>div>span{font-size:8px}
+.cx-book-page-embed .cx-book-days{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cx-book-page-embed .cx-book-day{padding:8px 4px;border-radius:13px;gap:2px}
+.cx-book-page-embed .cx-book-day>span{font-size:8px}
+.cx-book-page-embed .cx-book-day strong{font-size:21px}
+.cx-book-page-embed .cx-book-day small{font-size:8px}
+.cx-book-page-embed .cx-book-footnote{display:none}
+.cx-book-embed-request{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:9px 10px 9px 14px;border-radius:15px;background:rgba(22,11,3,.08);border:1px dashed rgba(22,11,3,.3)}
+.cx-book-embed-request>span{font:italic 14px Georgia,serif;color:#160b03}
+.cx-book-embed-request button{flex:none;display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:0;border-radius:999px;background:#160b03;color:#f5f2ed;font:700 10px Arial,sans-serif;cursor:pointer}
+.cx-book-embed-request button b{font-size:14px}
+@media(max-width:900px){
+  .cx-book-page-embed .cx-book-days{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cx-book-page-embed .cx-book-panel{padding:16px}
+}
+@media(max-width:620px){
+  .cx-book-page-embed .cx-book-days{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cx-book-embed-request{align-items:flex-start;flex-direction:column}
+  .cx-book-embed-request button{width:100%;justify-content:space-between}
+}
