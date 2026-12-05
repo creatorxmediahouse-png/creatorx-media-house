@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import {
-  adminSessionValue, bookingRpc, checkBookingRateLimit, isAdminPreAuthRequest,
+  adminMfaRpc, adminSessionValue, checkBookingRateLimit, isAdminPreAuthRequest,
   isAdminRequest, preAuthSessionValue,
 } from '../../../../lib/booking-server';
 import { createTotpSecret, decryptTotpSecret, encryptTotpSecret, totpUri, verifyTotp } from '../../../../lib/admin-mfa';
@@ -53,14 +53,14 @@ export async function POST(req: Request) {
     }
 
     try {
-      const state = await bookingRpc<MfaState>('booking_admin_mfa_read');
+      const state = await adminMfaRpc<MfaState>('booking_admin_mfa_read');
       const headers = new Headers({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Set-Cookie': preAuthCookie(req) });
       if (state.enabled) {
         return new Response(JSON.stringify({ ok: true, requiresTotp: true }), { headers });
       }
       const secret = state.encrypted_secret ? decryptTotpSecret(state.encrypted_secret) : createTotpSecret();
       if (!state.encrypted_secret) {
-        await bookingRpc('booking_admin_mfa_write', { p_encrypted_secret: encryptTotpSecret(secret), p_enabled: false });
+        await adminMfaRpc('booking_admin_mfa_write', { p_encrypted_secret: encryptTotpSecret(secret), p_enabled: false });
       }
       return new Response(JSON.stringify({
         ok: true, requiresEnrollment: true, otpauthUri: totpUri(secret), secret,
@@ -78,15 +78,15 @@ export async function POST(req: Request) {
       if (!await checkBookingRateLimit(req, 'booking-admin-mfa', 8, 900)) {
         return Response.json({ ok: false, error: 'Too many verification attempts. Try again in 15 minutes.' }, { status: 429 });
       }
-      const state = await bookingRpc<MfaState>('booking_admin_mfa_read');
+      const state = await adminMfaRpc<MfaState>('booking_admin_mfa_read');
       if (!state.encrypted_secret) return Response.json({ ok: false, error: 'Authenticator setup has expired. Sign in again.' }, { status: 401 });
       const secret = decryptTotpSecret(state.encrypted_secret);
       const step = verifyTotp(secret, data.code);
       if (step === null) return Response.json({ ok: false, error: 'That authenticator code is incorrect or expired.' }, { status: 401 });
 
       const activated = state.enabled
-        ? await bookingRpc<boolean>('booking_admin_mfa_consume', { p_step: step })
-        : await bookingRpc<boolean>('booking_admin_mfa_activate', { p_step: step });
+        ? await adminMfaRpc<boolean>('booking_admin_mfa_consume', { p_step: step })
+        : await adminMfaRpc<boolean>('booking_admin_mfa_activate', { p_step: step });
       if (!activated) return Response.json({ ok: false, error: 'That code has already been used. Enter the newest code from your app.' }, { status: 409 });
 
       const headers = new Headers({
