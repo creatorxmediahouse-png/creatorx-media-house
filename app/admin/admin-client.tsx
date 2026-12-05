@@ -23,6 +23,13 @@ type Data = { bookings: Booking[]; requests: TimeRequest[]; settings: Settings }
 const WEEKDAYS = [{ value: 1, label: 'Mon' }, { value: 2, label: 'Tue' }, { value: 3, label: 'Wed' }, { value: 4, label: 'Thu' }, { value: 5, label: 'Fri' }, { value: 6, label: 'Sat' }, { value: 7, label: 'Sun' }];
 const TZONES = ['Asia/Kolkata', 'Asia/Dubai', 'Europe/London', 'Europe/Paris', 'America/New_York', 'America/Los_Angeles', 'Asia/Singapore', 'Australia/Sydney', 'UTC'];
 const dateTime = (value: string, timezone: string) => new Intl.DateTimeFormat('en-IN', { timeZone: timezone, dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
+function dateTimeInput(value: string, timezone: string) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+    timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(new Date(value)).map(part => [part.type, part.value]));
+  return parts.year + '-' + parts.month + '-' + parts.day + 'T' + parts.hour + ':' + parts.minute;
+}
 
 export default function AdminClient() {
   const [authenticated, setAuthenticated] = useState(false);
@@ -84,7 +91,8 @@ export default function AdminClient() {
     const rows = data?.bookings || [];
     const search = query.trim().toLowerCase();
     return rows.filter(booking => {
-      const statusOk = status === 'all' || booking.status === status;
+      const effectiveStatus = booking.status === 'confirmed' && Date.parse(booking.end_at) < Date.now() ? 'completed' : booking.status;
+      const statusOk = status === 'all' || effectiveStatus === status;
       const searchOk = !search || [booking.full_name, booking.email, booking.phone, booking.company, booking.reference].join(' ').toLowerCase().includes(search);
       return statusOk && searchOk;
     });
@@ -140,8 +148,7 @@ export default function AdminClient() {
         body: JSON.stringify({
           reference: editing.reference,
           action: 'reschedule',
-          startAt: new Date(rescheduleValue).toISOString(),
-          timezone: editing.timezone || 'Asia/Kolkata',
+          startLocal: rescheduleValue,
         }),
       });
       const body = await response.json().catch(() => ({}));
@@ -252,9 +259,9 @@ export default function AdminClient() {
             <div className="cx-admin-bookings">
               {bookings.map(booking => (
                 <article className="cx-admin-booking" key={booking.id}>
-                  <div className="cx-admin-booking-date"><b>{new Date(booking.start_at).toLocaleDateString('en-IN', { day: '2-digit' })}</b><span>{new Date(booking.start_at).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</span></div>
+                  <div className="cx-admin-booking-date"><b>{new Intl.DateTimeFormat('en-IN', { timeZone: booking.timezone, day: '2-digit' }).format(new Date(booking.start_at))}</b><span>{new Intl.DateTimeFormat('en-IN', { timeZone: booking.timezone, month: 'short', year: 'numeric' }).format(new Date(booking.start_at))}</span></div>
                   <div className="cx-admin-booking-main">
-                    <div className="cx-admin-person"><strong>{booking.full_name}</strong><span className={'cx-admin-status ' + booking.status}>{booking.status}</span></div>
+                    <div className="cx-admin-person"><strong>{booking.full_name}</strong><span className={'cx-admin-status ' + (booking.status === 'confirmed' && Date.parse(booking.end_at) < Date.now() ? 'completed' : booking.status)}>{booking.status === 'confirmed' && Date.parse(booking.end_at) < Date.now() ? 'completed' : booking.status}</span></div>
                     <a href={'mailto:' + booking.email}>{booking.email}</a>
                     <div className="cx-admin-booking-meta">{dateTime(booking.start_at, booking.timezone)} · {Math.round((Date.parse(booking.end_at) - Date.parse(booking.start_at)) / 60000)} min · {booking.timezone}</div>
                     <div className="cx-admin-detail-line">{[booking.phone, booking.company, booking.purpose].filter(Boolean).join(' · ') || 'No additional details'}</div>
@@ -262,8 +269,8 @@ export default function AdminClient() {
                   </div>
                   <div className="cx-admin-booking-actions">
                     {booking.zoom_join_url && <a href={booking.zoom_join_url} target="_blank" rel="noreferrer">Zoom ↗</a>}
-                    {booking.status === 'confirmed' && <>
-                      <button onClick={() => { setEditing(booking); setRescheduleValue(new Date(Date.parse(booking.start_at) - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,16)); }}>Reschedule</button>
+                    {booking.status === 'confirmed' && Date.parse(booking.end_at) >= Date.now() && <>
+                      <button onClick={() => { setEditing(booking); setRescheduleValue(dateTimeInput(booking.start_at, data?.settings?.timezone || 'Asia/Kolkata')); }}>Reschedule</button>
                       <button className="danger" onClick={() => void cancelBooking(booking)}>Cancel</button>
                     </>}
                   </div>
@@ -330,7 +337,7 @@ export default function AdminClient() {
             <button type="button" className="cx-admin-modal-close" onClick={()=>setEditing(null)}>×</button>
             <span>RESCHEDULE MEETING</span><h2>{editing.full_name}</h2>
             <p>Current: {dateTime(editing.start_at, editing.timezone)}</p>
-            <label>New date and time<input required type="datetime-local" value={rescheduleValue} onChange={e=>setRescheduleValue(e.target.value)}/></label>
+            <label>New date and time ({data?.settings?.timezone || 'Asia/Kolkata'})<input required type="datetime-local" value={rescheduleValue} onChange={e=>setRescheduleValue(e.target.value)}/></label>
             <button className="cx-admin-primary" type="submit">Save new time ↗</button>
           </form>
         </div>

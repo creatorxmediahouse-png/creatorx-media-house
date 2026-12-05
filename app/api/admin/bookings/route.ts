@@ -1,5 +1,5 @@
 import { failure } from '../../../../lib/studio';
-import { bookingRpc, errorMessage, isAdminRequest } from '../../../../lib/booking-server';
+import { bookingRpc, errorMessage, isAdminRequest, localTimeToIso } from '../../../../lib/booking-server';
 import { createGoogleEvent, createZoomMeeting, deleteGoogleEvent, deleteZoomMeeting, updateGoogleEvent, updateZoomMeeting } from '../../../../lib/booking-integrations';
 import { processBookingNotifications } from '../../../../lib/booking-notifications';
 
@@ -26,13 +26,20 @@ export async function PATCH(req: Request) {
   if (!isAdminRequest(req)) return failure('Sign in to manage bookings.', 401);
   const data = await req.json().catch(() => null);
   if (!data || typeof data.reference !== 'string' || !['cancel', 'reschedule'].includes(data.action)) return failure('Check the booking update.', 400);
-  if (data.action === 'reschedule' && (!data.startAt || !Number.isFinite(Date.parse(data.startAt)))) return failure('Choose a valid new meeting time.', 400);
   try {
     const settings = await bookingRpc<Record<string, any>>('admin_get_availability_settings');
     const timezone = String(settings.timezone || 'Asia/Kolkata');
+    let startAt: string | null = null;
+    if (data.action === 'reschedule') {
+      if (typeof data.startLocal !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(data.startLocal)) {
+        return failure('Choose a valid new meeting time.', 400);
+      }
+      try { startAt = localTimeToIso(data.startLocal.slice(0, 10), data.startLocal.slice(11, 16), timezone); }
+      catch { return failure('Choose a valid new meeting time.', 400); }
+    }
     const booking = await bookingRpc<Record<string, any>>('admin_update_booking', {
       p_reference: data.reference, p_action: data.action,
-      p_start_at: data.action === 'reschedule' ? new Date(data.startAt).toISOString() : null,
+      p_start_at: startAt,
       p_timezone: timezone, p_admin_email: process.env.CONTACT_NOTIFICATION_EMAIL || null,
     });
     const duration = Math.max(5, Math.round((Date.parse(booking.end_at) - Date.parse(booking.start_at)) / 60000));
