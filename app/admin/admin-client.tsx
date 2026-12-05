@@ -95,11 +95,12 @@ export default function AdminClient() {
   }, []);
 
   useEffect(() => {
-    if (!mfaSetupUri || !qrReady || !qrRef.current || !window.QRCode) return;
+    const QR = window.QRCode;
+    if (!mfaSetupUri || !qrReady || !qrRef.current || !QR) return;
     qrRef.current.innerHTML = '';
-    new window.QRCode(qrRef.current, {
+    new QR(qrRef.current, {
       text: mfaSetupUri, width: 216, height: 216,
-      correctLevel: window.QRCode.CorrectLevel.M,
+      correctLevel: QR.CorrectLevel.M,
     });
   }, [mfaSetupUri, qrReady]);
 
@@ -134,6 +135,7 @@ export default function AdminClient() {
       });
       const body = await response.json().catch(() => ({}));
       if (!response.ok || !body.ok) throw new Error(body.error || 'Unable to sign in.');
+      setPassword('');
       if (body.requiresEnrollment) {
         setRequiresEnrollment(true);
         setRequiresTotp(false);
