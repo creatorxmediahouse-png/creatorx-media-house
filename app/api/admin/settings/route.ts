@@ -37,10 +37,28 @@ export async function PATCH(req: Request) {
     const savedDays = Array.isArray(persisted?.working_days)
       ? [...persisted.working_days].map(Number).sort((a: number, b: number) => a - b)
       : [];
+    const numericFields = [
+      'slot_interval_minutes',
+      'meeting_duration_minutes',
+      'buffer_minutes',
+      'min_advance_minutes',
+      'max_advance_days',
+      'daily_limit',
+    ] as const;
+    const mismatches: string[] = [];
 
-    if (!persisted || expectedDays.length !== savedDays.length
-      || expectedDays.some((day, index) => day !== savedDays[index])) {
-      return failure('The database did not confirm the selected working days. Your changes were not verified; please try saving again.', 503);
+    if (!persisted || String(persisted.timezone) !== String(data.timezone)) mismatches.push('timezone');
+    if (expectedDays.length !== savedDays.length
+      || expectedDays.some((day, index) => day !== savedDays[index])) mismatches.push('working days');
+    if (String(persisted?.start_time ?? '').slice(0, 5) !== String(data.start_time).slice(0, 5)) mismatches.push('start time');
+    if (String(persisted?.end_time ?? '').slice(0, 5) !== String(data.end_time).slice(0, 5)) mismatches.push('end time');
+
+    for (const field of numericFields) {
+      if (Number(persisted?.[field]) !== Number(data[field])) mismatches.push(field.replaceAll('_', ' '));
+    }
+
+    if (mismatches.length) {
+      return failure('The database did not confirm these settings: ' + mismatches.join(', ') + '. Your changes were not verified; please save again.', 503);
     }
 
     return Response.json({ ok: true, settings: persisted }, { headers: { 'Cache-Control': 'no-store' } });
