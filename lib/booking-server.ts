@@ -67,7 +67,7 @@ function signedCookieValue(request:Request,name:string,purpose:string){
  if(!cookie)return false;
  let value='';try{value=decodeURIComponent(cookie.slice(name.length+1));}catch{return false;}
  const [expires,signature]=value.split('.');
- if(!expires||!signature||!/^\\d+$/.test(expires)||Number(expires)<=Math.floor(Date.now()/1000))return false;
+ if(!expires||!signature||!/^\d+$/.test(expires)||Number(expires)<=Math.floor(Date.now()/1000))return false;
  return safeEquals(signature,createHmac('sha256',secret).update(purpose+':'+expires).digest('base64url'));
 }
 export function isAdminRequest(request:Request){
