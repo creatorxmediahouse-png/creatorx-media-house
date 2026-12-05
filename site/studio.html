@@ -21,7 +21,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="assets/accessibility-fixes.css">
-<style>html,body{margin:0;background:#0d0d0d}#dc-root:empty{display:none}</style>
+<style>html,body{margin:0;background:#0d0d0d}#dc-root:empty{display:none}
+  #contact .cxcontact{width:100%;min-width:0;}
+  #contact .cxcontact>div{min-width:0;}
+  @media(max-width:820px){
+    #contact .cxcontact{grid-template-columns:minmax(0,1fr)!important;}
+  }
+  @media(max-width:520px){
+    #contact .cx-booking-days,
+    #contact .cx-booking-times{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;}
+    #contact .cxcontact{gap:14px!important;}
+  }
+</style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "CreatorX Media House", "email": "hello@creatorxmedia.com", "address": {"@type": "PostalAddress", "addressLocality": "Dubai", "addressCountry": "AE"}, "url": "https://www.creatorxmediahouse.com/", "logo": "https://www.creatorxmediahouse.com/assets/icon-512.png", "@id": "https://www.creatorxmediahouse.com/#organization"}</script>
 <script defer src="/vendor/react-18.3.1.min.js"></script>
 <script defer src="/vendor/react-dom-18.3.1.min.js"></script>
@@ -129,7 +140,9 @@
   .cxbar:hover::after{content:attr(data-v);position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);padding:3px 8px;border-radius:999px;background:#F5F4F2;color:#0A0A0B;font:700 10px 'Space Grotesk',sans-serif;white-space:nowrap;}
   .cxchart:hover .cxchx{opacity:1 !important;}
   .cxinp:focus{border-bottom-color:#F25623 !important;} .cxinp::placeholder{color:#9a958a;} .cxsoc:hover{border-color:rgba(242,86,35,0.5) !important;background:rgba(242,86,35,0.06) !important;} .cxsend:hover .cxsendar{transform:rotate(-45deg);}
-  @media (max-width:960px){.cxcontact{grid-template-columns:1fr !important;}}
+  .cxcontact{width:100%;min-width:0;}
+  .cxcontact > div{min-width:0;}
+  @media (max-width:820px){.cxcontact{grid-template-columns:minmax(0,1fr) !important;}}
   @keyframes cxtl{from{left:0%;}to{left:100%;}}
   .cxmrow:hover{background:rgba(255,255,255,0.05);}
   @keyframes cxbob{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
@@ -2363,13 +2376,13 @@
             <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;"><sc-for list="{{ bkSteps }}" as="st" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:6px;"><span style="height:3px;border-radius:999px;background:{{ st.bar }};"></span><span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:10.5px;letter-spacing:0.08em;color:{{ st.fg }};">{{ st.t }}</span></div></sc-for></div>
             <sc-if value="{{ bkS1 }}" hint-placeholder-val="{{ true }}">
               <div style="display:flex;justify-content:space-between;align-items:baseline;"><span style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:17px;color:#160b03;">Pick a day</span><span style="font-family:'Space Mono','Space Grotesk',monospace;font-size:11px;color:rgba(22,11,3,0.7);">{{ bkMonth }}</span></div>
-              <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;"><sc-for list="{{ bkDays }}" as="dy" hint-placeholder-count="10"><button type="button" onClick="{{ dy.pick }}" style="padding:10px 4px;border-radius:14px;border:1px solid {{ dy.bd }};background:{{ dy.bg }};cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:{{ dy.op }};"><span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:9.5px;letter-spacing:0.14em;text-transform:uppercase;color:{{ dy.sub }};">{{ dy.w }}</span><span style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:22px;line-height:1;color:{{ dy.fg }};">{{ dy.d }}</span><span style="font-family:'Space Grotesk',sans-serif;font-size:9.5px;color:{{ dy.sub }};">{{ dy.n }}</span></button></sc-for></div>
+              <div class="cx-booking-days" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;"><sc-for list="{{ bkDays }}" as="dy" hint-placeholder-count="10"><button type="button" onClick="{{ dy.pick }}" style="padding:10px 4px;border-radius:14px;border:1px solid {{ dy.bd }};background:{{ dy.bg }};cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:{{ dy.op }};"><span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:9.5px;letter-spacing:0.14em;text-transform:uppercase;color:{{ dy.sub }};">{{ dy.w }}</span><span style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:22px;line-height:1;color:{{ dy.fg }};">{{ dy.d }}</span><span style="font-family:'Space Grotesk',sans-serif;font-size:9.5px;color:{{ dy.sub }};">{{ dy.n }}</span></button></sc-for></div>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:rgba(22,11,3,0.08);border:1px dashed rgba(22,11,3,0.3);"><span style="font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:#160b03;"><span style="font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:15px;">{{ bkReqHint }}</span></span><button type="button" onClick="{{ bkReqOpen }}" style="padding:8px 13px;border-radius:999px;border:none;background:#160b03;color:#F5F4F2;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:11.5px;white-space:nowrap;">Request a time &rarr;</button></div>
             </sc-if>
             <sc-if value="{{ bkS2 }}" hint-placeholder-val="{{ false }}">
               <div style="display:flex;justify-content:space-between;align-items:baseline;"><span style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:17px;color:#160b03;">{{ bkDayLabel }}</span><button type="button" onClick="{{ bkBack }}" style="border:none;background:none;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:12px;color:#160b03;">&larr; Change day</button></div>
               <div style="display:flex;flex-wrap:wrap;gap:6px;"><sc-for list="{{ bkZones }}" as="zn" hint-placeholder-count="6"><button type="button" onClick="{{ zn.pick }}" style="padding:6px 11px;border-radius:999px;border:1px solid {{ zn.bd }};background:{{ zn.bg }};color:{{ zn.fg }};cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:11px;">{{ zn.t }}</button></sc-for></div>
-              <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;"><sc-for list="{{ bkTimes }}" as="tm" hint-placeholder-count="3"><button type="button" onClick="{{ tm.pick }}" style="padding:11px 4px;border-radius:14px;cursor:{{ tm.cur }};border:1px solid {{ tm.bd }};background:{{ tm.bg }};cursor:pointer;font-family:inherit;opacity:{{ tm.op }};"><span style="display:block;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:17px;color:{{ tm.fg }};">{{ tm.t }}</span><span style="display:block;font-family:'Space Grotesk',sans-serif;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:{{ tm.sub }};margin-top:3px;">{{ tm.s }}</span></button></sc-for></div>
+              <div class="cx-booking-times" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;"><sc-for list="{{ bkTimes }}" as="tm" hint-placeholder-count="3"><button type="button" onClick="{{ tm.pick }}" style="padding:11px 4px;border-radius:14px;cursor:{{ tm.cur }};border:1px solid {{ tm.bd }};background:{{ tm.bg }};cursor:pointer;font-family:inherit;opacity:{{ tm.op }};"><span style="display:block;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:17px;color:{{ tm.fg }};">{{ tm.t }}</span><span style="display:block;font-family:'Space Grotesk',sans-serif;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:{{ tm.sub }};margin-top:3px;">{{ tm.s }}</span></button></sc-for></div>
               <div style="font-family:'Space Grotesk',sans-serif;font-size:11.5px;color:rgba(22,11,3,0.72);">Showing {{ bkZoneLabel }} · Studio hours 10 am–7 pm Dubai (GMT+4) · no calls 4–10 am India time</div>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:rgba(22,11,3,0.08);border:1px dashed rgba(22,11,3,0.3);"><span style="font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:#160b03;"><span style="font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:15px;">{{ bkReqHint }}</span></span><button type="button" onClick="{{ bkReqOpen }}" style="padding:8px 13px;border-radius:999px;border:none;background:#160b03;color:#F5F4F2;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:11.5px;white-space:nowrap;">Request a time &rarr;</button></div>
             </sc-if>
