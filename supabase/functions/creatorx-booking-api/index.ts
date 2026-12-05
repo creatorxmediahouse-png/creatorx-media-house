@@ -69,7 +69,8 @@ Deno.serve(async (request: Request) => {
     if (!token || token.length > 256) return json({ ok: false, error: "Unauthorized" }, 401);
     const verification = await supabase.rpc("verify_booking_api_token", { p_token: token });
     if (verification.error || verification.data !== true) return json({ ok: false, error: "Unauthorized" }, 401);
-    args.p_api_token = token;
+    if (operation.startsWith("booking_admin_mfa_")) args.p_token = token;
+    else args.p_api_token = token;
   }
 
   const result = await supabase.rpc(operation, args);
