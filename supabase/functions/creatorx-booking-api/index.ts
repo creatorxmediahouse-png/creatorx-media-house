@@ -5,10 +5,6 @@ const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
 const publicOperations = new Set(["get_booking_availability"]);
 const privilegedOperations = new Set([
-  "booking_admin_mfa_read",
-  "booking_admin_mfa_write",
-  "booking_admin_mfa_activate",
-  "booking_admin_mfa_consume",
   "consume_booking_rate_limit",
   "create_booking",
   "create_booking_request",
@@ -69,8 +65,7 @@ Deno.serve(async (request: Request) => {
     if (!token || token.length > 256) return json({ ok: false, error: "Unauthorized" }, 401);
     const verification = await supabase.rpc("verify_booking_api_token", { p_token: token });
     if (verification.error || verification.data !== true) return json({ ok: false, error: "Unauthorized" }, 401);
-    if (operation.startsWith("booking_admin_mfa_")) args.p_token = token;
-    else args.p_api_token = token;
+    args.p_api_token = token;
   }
 
   const result = await supabase.rpc(operation, args);
