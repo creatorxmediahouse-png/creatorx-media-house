@@ -1,57 +1,98 @@
-import { failure, slots, validCalendarDate, validEmail } from '../../../lib/studio';
-import { supabaseRequest } from '../../../lib/supabase-rest';
+import { failure, validEmail } from '../../../lib/studio';
+import { bookingRpc, checkBookingRateLimit, errorMessage, localTimeToIso, validTimezone } from '../../../lib/booking-server';
+import { createGoogleEvent, getGoogleBusy, createZoomMeeting } from '../../../lib/booking-integrations';
+import { processBookingNotifications } from '../../../lib/booking-notifications';
+
+export const runtime = 'nodejs';
 
 export async function POST(req: Request) {
   const data = await req.json().catch(() => null);
-  if (!data || typeof data !== 'object' || Array.isArray(data) || JSON.stringify(data).length > 5000) {
-    return failure('Check your booking details.', 400);
+  if (!data || typeof data !== 'object' || Array.isArray(data) || JSON.stringify(data).length > 8000) {
+    return failure('Please check your meeting details.', 400);
   }
+  if (data.website) return failure('Request could not be accepted.', 400);
 
   const name = typeof data.name === 'string' ? data.name.trim() : '';
-  const date = data.date;
-  const time = data.time;
+  const email = typeof data.email === 'string' ? data.email.trim().toLowerCase() : '';
+  const phone = typeof data.phone === 'string' ? data.phone.trim() : '';
+  const company = typeof data.company === 'string' ? data.company.trim() : '';
+  const purpose = typeof data.purpose === 'string' ? data.purpose.trim() : '';
   const note = typeof data.note === 'string' ? data.note.trim() : '';
-  const timeZone = typeof data.timeZone === 'string' ? data.timeZone : null;
+  const timezone = typeof data.timeZone === 'string' ? data.timeZone : 'Asia/Kolkata';
+  let startAt = typeof data.startAt === 'string' ? data.startAt : '';
 
-  if (
-    !validCalendarDate(date)
-    || typeof time !== 'string'
-    || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)
-    || !slots().includes(date + 'T' + time)
-    || !name
-    || name.length > 120
-    || !validEmail(data.email)
-    || note.length > 3000
-    || (timeZone !== null && timeZone.length > 100)
-  ) {
-    return failure('Check your booking details and choose an available time.', 400);
+  if (!startAt && typeof data.date === 'string' && typeof data.time === 'string') {
+    try { startAt = localTimeToIso(data.date, data.time, validTimezone(timezone) ? timezone : 'Asia/Kolkata'); }
+    catch { return failure('Choose a valid date and time.', 400); }
   }
 
-  const ref = crypto.randomUUID();
+  if (
+    !name || name.length > 120 || !validEmail(email) || phone.length > 40
+    || company.length > 160 || purpose.length > 2000 || note.length > 2000
+    || !validTimezone(timezone) || !startAt || !Number.isFinite(Date.parse(startAt))
+  ) return failure('Please check your details and choose a valid available time.', 400);
+
   try {
-    const saved = await supabaseRequest('studio_bookings', {
-      method: 'POST',
-      headers: { Prefer: 'return=minimal' },
-      body: JSON.stringify({
-        reference: ref,
-        booking_date: date,
-        booking_time: time,
-        name,
-        email: data.email,
-        note: note || null,
-        client_timezone: timeZone,
-      }),
+    if (!await checkBookingRateLimit(req, 'public-booking', 8, 3600)) return failure('Too many booking attempts. Please try again later.', 429);
+    const start = new Date(startAt);
+    if (start.getTime() <= Date.now()) return failure('Choose a future meeting time.', 400);
+
+    const currentSettings = await bookingRpc<Record<string, unknown>>('admin_get_availability_settings');
+    const meetingMinutes = Math.max(5, Number(currentSettings.meeting_duration_minutes || 30));
+    const calendarEnd = new Date(start.getTime() + meetingMinutes * 60_000).toISOString();
+    const busy = await getGoogleBusy(start.toISOString(), calendarEnd);
+    if (busy.some(interval => Date.parse(interval.start) < Date.parse(calendarEnd) && Date.parse(interval.end) > start.getTime())) {
+      return failure('That time conflicts with the connected calendar. Please choose another slot.', 409);
+    }
+
+    const idempotencyKey = (req.headers.get('Idempotency-Key') || data.idempotencyKey || crypto.randomUUID()).slice(0, 120);
+    const booking = await bookingRpc<Record<string, unknown>>('create_booking', {
+      p_start_at: start.toISOString(), p_timezone: timezone, p_full_name: name, p_email: email,
+      p_phone: phone || null, p_company: company || null, p_purpose: purpose || note || null,
+      p_idempotency_key: idempotencyKey, p_admin_email: process.env.CONTACT_NOTIFICATION_EMAIL || null,
     });
 
-    if (saved.status === 409) {
-      return failure('This time has already been booked. Please choose another slot.', 409);
-    }
-    if (!saved.ok) {
-      return failure('Booking service unavailable. Please try again.', 503);
+    const reference = String(booking.reference || '');
+    if (booking.existing === true) {
+      return Response.json({ ok: true, ref: reference, existing: true, message: 'This request has already been booked.' }, { headers: { 'Cache-Control': 'no-store' } });
     }
 
-    return Response.json({ ok: true, ref });
-  } catch {
-    return failure('Booking service is not configured yet. Please try again later.', 503);
+    const duration = Number(booking.duration_minutes || 30);
+    let zoomStatus: 'created' | 'not_configured' | 'failed' = 'not_configured';
+    let calendarStatus: 'created' | 'not_configured' | 'failed' = 'not_configured';
+    let zoom: Awaited<ReturnType<typeof createZoomMeeting>> = null;
+    let calendar: Awaited<ReturnType<typeof createGoogleEvent>> = null;
+    const integrationErrors: string[] = [];
+
+    try {
+      zoom = await createZoomMeeting({ startAt: start.toISOString(), duration, name, email });
+      zoomStatus = zoom ? 'created' : 'not_configured';
+    } catch { zoomStatus = 'failed'; integrationErrors.push('Zoom meeting creation failed'); }
+
+    try {
+      calendar = await createGoogleEvent({
+        startAt: start.toISOString(), endAt: new Date(start.getTime() + duration * 60_000).toISOString(),
+        timezone, name, email, phone, company, purpose,
+      });
+      calendarStatus = calendar ? 'created' : 'not_configured';
+    } catch { calendarStatus = 'failed'; integrationErrors.push('Google Calendar event creation failed'); }
+
+    await bookingRpc('set_booking_integrations', {
+      p_reference: reference, p_zoom_meeting_id: zoom?.id || null, p_zoom_join_url: zoom?.joinUrl || null,
+      p_zoom_start_url: zoom?.startUrl || null, p_zoom_status: zoomStatus,
+      p_calendar_event_id: calendar?.id || null, p_calendar_status: calendarStatus,
+      p_integration_error: integrationErrors.join('; ') || null,
+    });
+
+    const emailQueue = await processBookingNotifications(8).catch(() => ({ configured: false, processed: 0, sent: 0, failed: 0 }));
+    return Response.json({
+      ok: true, ref: reference, startAt: start.toISOString(), durationMinutes: duration,
+      zoomStatus, zoomJoinUrl: zoom?.joinUrl || null, calendarStatus,
+      notificationProviderConfigured: emailQueue.configured,
+      message: 'Your meeting time has been reserved.',
+    }, { headers: { 'Cache-Control': 'no-store' } });
+  } catch (error) {
+    const status = (error as Error & { status?: number }).status;
+    return failure(errorMessage(error), status === 409 ? 409 : status && status >= 400 && status < 500 ? status : 503);
   }
 }

@@ -2380,7 +2380,7 @@
             </sc-if>
             <sc-if value="{{ bkS5 }}" hint-placeholder-val="{{ false }}">
               <div style="display:flex;justify-content:space-between;align-items:baseline;"><span style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:17px;color:#160b03;">Tell us when suits you</span><button type="button" onClick="{{ bkReqBack }}" style="border:none;background:none;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:12px;color:#160b03;">&larr; Back to calendar</button></div>
-              <div style="font-family:'Space Grotesk',sans-serif;font-size:12.5px;line-height:1.5;color:rgba(22,11,3,0.75);">We'll open a slot for you and send a Zoom invite within 24 hours.</div>
+              <div style="font-family:'Space Grotesk',sans-serif;font-size:12.5px;line-height:1.5;color:rgba(22,11,3,0.75);">Your preferred time is saved as a pending request. The CreatorX team will contact you to confirm.</div>
               <input value="{{ bkName }}" onChange="{{ bkOnName }}" placeholder="Your name" style="width:100%;padding:13px 16px;border-radius:14px;border:1px solid rgba(22,11,3,0.2);background:rgba(255,255,255,0.85);font-family:'Space Grotesk',sans-serif;font-size:15px;color:#160b03;outline:none;" aria-label="Your name" autocomplete="name" maxlength="120">
               <input type="email" value="{{ bkEmail }}" onChange="{{ bkOnEmail }}" placeholder="Email" style="width:100%;padding:13px 16px;border-radius:14px;border:1px solid rgba(22,11,3,0.2);background:rgba(255,255,255,0.85);font-family:'Space Grotesk',sans-serif;font-size:15px;color:#160b03;outline:none;" aria-label="Email" autocomplete="email" inputmode="email" maxlength="254">
               <textarea rows="2" value="{{ bkNote }}" onChange="{{ bkOnNote }}" placeholder="Preferred days / times (e.g. weekday evenings IST)" style="width:100%;padding:13px 16px;border-radius:14px;border:1px solid rgba(22,11,3,0.2);background:rgba(255,255,255,0.85);font-family:'Space Grotesk',sans-serif;font-size:15px;color:#160b03;outline:none;resize:vertical;" aria-label="Preferred days / times (e.g. weekday evenings IST)" maxlength="5000"></textarea>
@@ -2388,7 +2388,7 @@
               <sc-if value="{{ bkErr }}" hint-placeholder-val="{{ false }}"><div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;color:#160b03;">{{ bkErrText }}</div></sc-if>
             </sc-if>
             <sc-if value="{{ bkS6 }}" hint-placeholder-val="{{ false }}">
-              <div style="padding:18px;border-radius:18px;background:#160b03;color:#F5F4F2;"><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:10.5px;letter-spacing:0.2em;text-transform:uppercase;color:#F25623;">Request received</div><div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:20px;margin-top:6px;">We'll find you a time.</div><div style="font-family:'Space Grotesk',sans-serif;font-size:13px;color:#a8a6a0;margin-top:6px;">Expect a Zoom invite at {{ bkEmail }} within 24 hours.</div><button type="button" onClick="{{ bkReset }}" style="margin-top:12px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#F5F4F2;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:12px;cursor:pointer;">Back to calendar</button></div>
+              <div style="padding:18px;border-radius:18px;background:#160b03;color:#F5F4F2;"><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:10.5px;letter-spacing:0.2em;text-transform:uppercase;color:#F25623;">Request received</div><div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:20px;margin-top:6px;">We'll find you a time.</div><div style="font-family:'Space Grotesk',sans-serif;font-size:13px;color:#a8a6a0;margin-top:6px;">Your request is pending. The CreatorX team will contact you to confirm the time.</div><button type="button" onClick="{{ bkReset }}" style="margin-top:12px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#F5F4F2;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:12px;cursor:pointer;">Back to calendar</button></div>
             </sc-if>
             <sc-if value="{{ bkDone }}" hint-placeholder-val="{{ false }}">
               <div style="padding:18px;border-radius:18px;background:#160b03;color:#F5F4F2;"><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:10.5px;letter-spacing:0.2em;text-transform:uppercase;color:#F25623;">Booked</div><div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:20px;margin-top:6px;">{{ bkSummary }}</div><div style="font-family:'Space Grotesk',sans-serif;font-size:13px;color:#a8a6a0;margin-top:6px;">Your appointment has been reserved for {{ bkEmail }}.</div><button type="button" onClick="{{ bkReset }}" style="margin-top:12px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#F5F4F2;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:12px;cursor:pointer;">Book another</button></div>
@@ -2499,7 +2499,7 @@ class Component extends DCLogic {
   state = { faq: -1, ti: 0, svc: 0, ri: 0, pi: 0, cSvc: [1], cBud: 1, cSlot: 0, copied: false, fName: '', fEmail: '', fBrief: '', sent: false, showErr: false, ref: '', replyBy: '', askMsg: '', askEmail: '', askState: 'idle', askErr: '', bkStep: 1, bkDay: -1, bkTime: -1, bkName: '', bkEmail: '', bkNote: '', bkBusy: false, bkErr: '', bkAvail: null, bkZone: 1 };
   bkDayList() {
     const out = []; const d = new Date();
-    while (out.length < 15) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0) out.push(new Date(d)); }
+    while (out.length < 15) { d.setDate(d.getDate() + 1); out.push(new Date(d)); }
     return out;
   }
   bkKey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -2507,7 +2507,7 @@ class Component extends DCLogic {
     if (this._bkLoaded) return; this._bkLoaded = true;
     try {
       const days = this.bkDayList();
-      const r = await fetch('/api/booking/availability?from=' + this.bkKey(days[0]) + '&to=' + this.bkKey(days[days.length - 1]));
+      const r = await fetch('/api/booking/availability?from=' + this.bkKey(days[0]) + '&to=' + this.bkKey(days[days.length - 1]) + '&timezone=Asia%2FDubai');
       const j = await r.json(); if (r.ok && j.ok && j.slots && typeof j.slots === 'object') this.setState({ bkAvail: j.slots, bkUnavailable: false }); else this.setState({ bkUnavailable: true });
     } catch (e) { this.setState({ bkUnavailable: true }); }
   }
@@ -3483,7 +3483,7 @@ class Component extends DCLogic {
         const st = this.state;
         const days = this.bkDayList(); const W = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']; const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
         const D = days[st.bkDay]; const key = D ? this.bkKey(D) : null; const times = key ? this.bkSlots(key) : [];
-        const ALL = ['10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00'];
+        const ALL = times;
         const Z = [['Dubai','Asia/Dubai','GMT+4'],['India','Asia/Kolkata','IST · GMT+5:30'],['UK','Europe/London','UK time'],['New York','America/New_York','US Eastern'],['Singapore','Asia/Singapore','GMT+8'],['Sydney','Australia/Sydney','AEST']];
         const zi = st.bkZone; const zone = Z[zi];
         const fmt = (dt, tz) => dt.toLocaleTimeString('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit', hour12: true }).replace(/\s?([AP])M/i, (m, x) => ' ' + x.toLowerCase() + 'm');
@@ -3505,7 +3505,7 @@ class Component extends DCLogic {
             if (!st.bkName.trim() || !emailOk) { this.setState({ bkErr: 'Add your name and a valid email.' }); return; }
             if (st.bkBusy) return; this.setState({ bkBusy: true, bkErr: '' });
             try {
-              const r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: st.bkName, email: st.bkEmail, services: [], brief: 'CALL REQUEST (no slot fit)' + (D ? ' — viewed ' + this.bkKey(D) : '') + ' — zone: ' + zone[0] + '\n' + (st.bkNote || 'Any time'), website: '' }) });
+              const r = await fetch('/api/booking/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: st.bkName, email: st.bkEmail, preferredDate: D ? this.bkKey(D) : null, timezone: 'Asia/Dubai', note: st.bkNote || 'Any time', website: '' }) });
               const j = await r.json().catch(() => ({}));
               if (!r.ok || !j.ok) { this.setState({ bkBusy: false, bkErr: j.error || (r.status === 404 || r.status === 405 ? 'Contact service is not connected. Email hello@creatorxmedia.com.' : 'Could not send — please try again.') }); return; }
               this.setState({ bkBusy: false, bkStep: 6 });
@@ -3534,7 +3534,7 @@ class Component extends DCLogic {
             if (!st.bkName.trim() || !emailOk) { this.setState({ bkErr: 'Add your name and a valid email for the invite.' }); return; }
             if (st.bkBusy) return; this.setState({ bkBusy: true, bkErr: '' });
             try {
-              const r = await fetch('/api/booking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date: key, time: times[st.bkTime], name: st.bkName, email: st.bkEmail, note: st.bkNote, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }) });
+              const r = await fetch('/api/booking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date: key, time: times[st.bkTime], name: st.bkName, email: st.bkEmail, note: st.bkNote, timeZone: 'Asia/Dubai' }) });
               const j = await r.json().catch(() => ({}));
               if (!r.ok || !j.ok) { this.setState({ bkBusy: false, bkErr: j.error || 'That slot could not be booked — please pick another.' }); if (r.status === 409) { this._bkLoaded = false; this.bkLoad(); } return; }
               this.setState({ bkBusy: false, bkStep: 4 });
