@@ -300,7 +300,7 @@ export default function AdminClient() {
       <nav className="cx-admin-tabs">
         <button className={tab === 'bookings' ? 'active' : ''} onClick={() => setTab('bookings')}>Bookings</button>
         <button className={tab === 'requests' ? 'active' : ''} onClick={() => setTab('requests')}>Time requests <i>{(data?.requests || []).filter(r => r.status === 'pending').length}</i></button>
-        <button className={tab === 'briefs' ? 'active' : ''} onClick={() => setTab('briefs')}>New Brief Access <i>{briefTotal}</i></button>
+        <button className={tab === 'briefs' ? 'active' : ''} onClick={() => setTab('briefs')}>Brief Management <i>{briefTotal}</i></button>
         <button className={tab === 'availability' ? 'active' : ''} onClick={() => setTab('availability')}>Availability settings</button>
         <button className="cx-admin-refresh" onClick={() => void load()} disabled={loading}>{loading ? 'Refreshing…' : '↻ Refresh'}</button>
       </nav>
@@ -343,7 +343,7 @@ export default function AdminClient() {
       {tab === 'briefs' && (
         <section className="cx-admin-section">
           <div className="cx-admin-section-head">
-            <div><span>DIRECT PROJECT ENQUIRIES</span><h2>New Brief Access</h2></div>
+            <div><span>DIRECT PROJECT ENQUIRIES</span><h2>Brief Management</h2></div>
             <div className="cx-admin-filters">
               <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search name, email, service, brief…" />
             </div>
