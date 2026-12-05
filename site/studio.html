@@ -3159,8 +3159,20 @@ class Component extends DCLogic {
 
   setupOrbit() {}
   cxMail(data) {
-    return fetch('https://formsubmit.co/ajax/hello@creatorxmedia.com', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.assign({ _template: 'table', _captcha: 'false' }, data)) })
-      .then((r) => r.json()).then((j) => { if (!j || (j.success !== true && j.success !== 'true')) throw new Error('fail'); return j; });
+    return fetch('/api/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: data.email,
+        message: data.message,
+        source: data.source,
+        website: ''
+      })
+    }).then(async (r) => {
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || 'Could not send your message. Please try again.');
+      return j;
+    });
   }
 
   setupSound() {
@@ -3543,7 +3555,10 @@ class Component extends DCLogic {
         this.setState({ askState: 'sending', askErr: '' });
         this.cxMail({ _subject: 'New question from the website', email: st.askEmail, message: st.askMsg, source: 'FAQ — Ask us' })
           .then(() => this.setState({ askState: 'sent' }))
-          .catch(() => this.setState({ askState: 'idle', askErr: 'Couldn’t send — please try again in a moment.' }));
+          .catch((error) => this.setState({
+            askState: 'idle',
+            askErr: error && error.message ? error.message : 'Couldn’t send — please try again in a moment.'
+          }));
       },
       ...(() => {
         const st = this.state;
