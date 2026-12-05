@@ -66,6 +66,7 @@ export async function POST(req: Request) {
   }
 
   const name = typeof data.name === 'string' ? data.name.trim() : '';
+  const email = typeof data.email === 'string' ? data.email.trim().toLowerCase() : '';
   const brief = typeof data.brief === 'string' ? data.brief.trim() : '';
   const services = Array.isArray(data.services)
     ? data.services.filter((value: unknown): value is string =>
@@ -74,7 +75,7 @@ export async function POST(req: Request) {
   const budget = typeof data.budget === 'string' ? data.budget.trim() : null;
 
   if (
-    !validEmail(data.email)
+    !validEmail(email)
     || !name
     || name.length > 120
     || brief.length > 8000
@@ -94,7 +95,7 @@ export async function POST(req: Request) {
       body: JSON.stringify({
         reference: ref,
         name,
-        email: data.email,
+        email,
         brief: brief || null,
         services,
         budget,
@@ -112,7 +113,7 @@ export async function POST(req: Request) {
   const notification = await sendResendNotification({
     reference: ref,
     name,
-    email: data.email,
+    email,
     brief,
     services,
     budget,
@@ -131,7 +132,7 @@ export async function POST(req: Request) {
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({
             name,
-            email: data.email,
+            email,
             message: brief,
             services,
             budget,
