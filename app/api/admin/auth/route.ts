@@ -103,10 +103,10 @@ export async function POST(req: Request) {
   return Response.json({ ok: false, error: 'Enter your admin password or authenticator code.' }, { status: 400 });
 }
 
-export async function DELETE() {
+export async function DELETE(req: Request) {
   const headers = new Headers({
     'Content-Type': 'application/json',
-    'Set-Cookie': 'creatorx_booking_admin=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0; Secure',
+    'Set-Cookie': 'creatorx_booking_admin=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0' + cookieFlags(req),
   });
   headers.append('Set-Cookie', clearPreAuthCookie());
   return new Response(JSON.stringify({ ok: true }), { headers });
