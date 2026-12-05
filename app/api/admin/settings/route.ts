@@ -23,7 +23,7 @@ export async function PATCH(req: Request) {
     || !Array.isArray(data.working_days) || data.working_days.length < 1
     || data.working_days.some((d: unknown) => !Number.isInteger(d) || Number(d) < 1 || Number(d) > 7)
     || new Set(data.working_days).size !== data.working_days.length
-    || !/^\\d{2}:\\d{2}$/.test(data.start_time) || !/^\\d{2}:\\d{2}$/.test(data.end_time)) {
+    || !/^\d{2}:\d{2}$/.test(data.start_time) || !/^\d{2}:\d{2}$/.test(data.end_time)) {
     return failure('Check the availability settings.', 400);
   }
 
