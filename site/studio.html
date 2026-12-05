@@ -46,31 +46,51 @@
 
 
 <style id="creatorx-contact-layout-restore">
-  /* Keep the original two-column contact composition on desktop. */
+  /* Match the supplied reference: studio cards on the left, full brief on the right. */
+  #contact > div {
+    width: 100%;
+    max-width: 1600px;
+    min-width: 0;
+    margin-left: auto;
+    margin-right: auto;
+  }
   #contact .cxcontact {
     display: grid !important;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) !important;
+    grid-template-columns: minmax(0, 45fr) minmax(0, 55fr) !important;
+    grid-auto-flow: row;
     width: 100% !important;
     max-width: none !important;
     min-width: 0 !important;
-    gap: clamp(14px, 1.2vw, 20px) !important;
+    gap: 16px !important;
     align-items: stretch !important;
   }
-  #contact .cxcontact > div {
-    min-width: 0 !important;
-    width: 100%;
-  }
+  #contact .cxcontact > div:first-child,
   #contact .cxcontact > div:nth-child(2) {
+    width: 100% !important;
     min-width: 0 !important;
     max-width: none !important;
+  }
+  #contact .cxcontact > div:first-child {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+  }
+  #contact .cxcontact > div:nth-child(2) {
+    align-self: stretch;
+  }
+  #contact .cxcontact input,
+  #contact .cxcontact textarea,
+  #contact .cxcontact select,
+  #contact .cxcontact button {
+    max-width: 100%;
   }
   @media (max-width: 860px) {
     #contact .cxcontact {
       grid-template-columns: minmax(0, 1fr) !important;
+      gap: 14px !important;
     }
   }
   @media (max-width: 520px) {
-    #contact .cxcontact { gap: 14px !important; }
     #contact .cx-booking-days,
     #contact .cx-booking-times {
       grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
