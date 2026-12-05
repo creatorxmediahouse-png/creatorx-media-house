@@ -54,3 +54,10 @@
   .cx-book-embed-request{align-items:flex-start;flex-direction:column}
   .cx-book-embed-request button{width:100%;justify-content:space-between}
 }
+
+/* Homepage reference layout: show five compact dates across the orange booking panel. */
+.cx-book-page-embed .cx-book-days{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important}
+.cx-book-page-embed .cx-book-day{padding:8px 4px!important;min-height:54px}
+@media(max-width:400px){
+  .cx-book-page-embed .cx-book-days{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
