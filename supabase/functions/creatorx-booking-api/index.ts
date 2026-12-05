@@ -11,6 +11,7 @@ const privilegedOperations = new Set([
   "set_booking_integrations",
   "admin_list_bookings",
   "admin_list_booking_requests",
+  "admin_list_contact_submissions",
   "admin_get_availability_settings",
   "admin_save_availability_settings",
   "admin_block_date",
