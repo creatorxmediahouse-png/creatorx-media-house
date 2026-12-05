@@ -1,18 +1,18 @@
 const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY;
+const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY;
 
 /**
- * Private, server-only Supabase REST client.
- * The secret key bypasses RLS, so it must never be exposed to browser code.
- * Database access is available only through the validated Next.js API routes.
+ * Server-side Supabase REST helper.
+ * The publishable key does not bypass RLS. PostgreSQL grants and policies
+ * limit anonymous requests to form inserts and occupied booking date/time reads.
  */
 export async function supabaseRequest(path: string, init: RequestInit = {}) {
-  if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
-    throw new Error('Supabase server configuration is missing');
+  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+    throw new Error('Supabase configuration is missing');
   }
 
   const headers = new Headers(init.headers);
-  headers.set('apikey', SUPABASE_SECRET_KEY);
+  headers.set('apikey', SUPABASE_PUBLISHABLE_KEY);
   headers.set('Accept', 'application/json');
   if (init.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
