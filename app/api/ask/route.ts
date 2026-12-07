@@ -1,6 +1,9 @@
+import { bookingRpc, checkBookingRateLimit } from '../../../lib/booking-server';
 import { failure, validEmail } from '../../../lib/studio';
 
 export const runtime = 'nodejs';
+
+type SavedAsk = { id: string; reference: string; created_at: string };
 
 export async function POST(req: Request) {
   const data = await req.json().catch(() => null);
@@ -11,6 +14,9 @@ export async function POST(req: Request) {
   const email = typeof data.email === 'string' ? data.email.trim().toLowerCase() : '';
   const message = typeof data.message === 'string' ? data.message.trim() : '';
   const website = typeof data.website === 'string' ? data.website.trim() : '';
+  const source = typeof data.source === 'string' && data.source.trim().length <= 80
+    ? data.source.trim()
+    : 'FAQ — Ask us';
 
   if (
     !validEmail(email)
@@ -22,57 +28,79 @@ export async function POST(req: Request) {
     return failure('Please enter a valid email and a message under 5,000 characters.', 400);
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM_EMAIL;
-  const to = process.env.CONTACT_NOTIFICATION_EMAIL;
-
-  if (!apiKey || !from || !to) {
-    console.error('CreatorX Ask Us email is not configured: missing Resend environment variables.');
-    return failure('The email service is not configured yet. Please email creatorxmediahouse@gmail.com.', 503);
-  }
-
-  const reference = crypto.randomUUID();
-  const source = typeof data.source === 'string' && data.source.length <= 80
-    ? data.source
-    : 'Website — Ask us';
-
   try {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: 'Bearer ' + apiKey,
-        'Content-Type': 'application/json',
-        'Idempotency-Key': 'creatorx-ask-' + reference,
-      },
-      body: JSON.stringify({
-        from,
-        to: [to],
-        reply_to: email,
-        subject: 'New question from CreatorX website',
-        text: [
-          'A visitor sent a question through the CreatorX Media House website.',
-          '',
-          'Visitor email: ' + email,
-          'Source: ' + source,
-          '',
-          'Question:',
-          message,
-          '',
-          'Reference: ' + reference,
-        ].join('\n'),
-      }),
-      cache: 'no-store',
+    const allowed = await checkBookingRateLimit(req, 'ask_us', 8, 3600);
+    if (!allowed) return failure('Please wait before sending another question.', 429);
+
+    const saved = await bookingRpc<SavedAsk>('create_ask_submission', {
+      p_email: email,
+      p_message: message,
+      p_source: source,
     });
 
-    if (!response.ok) {
-      // Log only provider status; never log visitor messages, email addresses, or secrets.
-      console.error('CreatorX Ask Us email failed. Resend status:', response.status);
-      return failure('We could not send your question right now. Please email creatorxmediahouse@gmail.com.', 503);
+    let emailStatus: 'sent' | 'failed' | 'not_configured' = 'not_configured';
+    const apiKey = process.env.RESEND_API_KEY;
+    const from = process.env.RESEND_FROM_EMAIL;
+    const to = process.env.CONTACT_NOTIFICATION_EMAIL;
+
+    if (apiKey && from && to) {
+      try {
+        const response = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: 'Bearer ' + apiKey,
+            'Content-Type': 'application/json',
+            'Idempotency-Key': 'creatorx-ask-' + saved.reference,
+          },
+          body: JSON.stringify({
+            from,
+            to: [to],
+            reply_to: email,
+            subject: 'New question from CreatorX website',
+            text: [
+              'A visitor sent a question through the CreatorX Media House website.',
+              '',
+              'Visitor email: ' + email,
+              'Source: ' + source,
+              '',
+              'Question:',
+              message,
+              '',
+              'Reference: ' + saved.reference,
+            ].join('\\n'),
+          }),
+          cache: 'no-store',
+        });
+        emailStatus = response.ok ? 'sent' : 'failed';
+        if (!response.ok) console.error('CreatorX Ask Us notification failed. Resend status:', response.status);
+      } catch {
+        emailStatus = 'failed';
+        console.error('CreatorX Ask Us notification request failed.');
+      }
+    } else {
+      console.error('CreatorX Ask Us notification is not configured; the question was saved.');
     }
 
-    return Response.json({ ok: true, reference });
-  } catch {
-    console.error('CreatorX Ask Us email request failed before Resend confirmed delivery.');
-    return failure('The email service is temporarily unavailable. Please email creatorxmediahouse@gmail.com.', 503);
+    try {
+      await bookingRpc<boolean>('update_ask_submission_email_status', {
+        p_reference: saved.reference,
+        p_email_status: emailStatus,
+      });
+    } catch {
+      console.error('CreatorX Ask Us email status could not be updated; the question remains saved.');
+    }
+
+    return Response.json({
+      ok: true,
+      reference: saved.reference,
+      emailStatus,
+    }, { headers: { 'Cache-Control': 'no-store' } });
+  } catch (error) {
+    const status = typeof error === 'object' && error !== null && 'status' in error
+      ? Number((error as { status?: unknown }).status)
+      : 0;
+    if (status === 429) return failure('Please wait before sending another question.', 429);
+    console.error('CreatorX Ask Us question could not be saved.');
+    return failure('We could not save your question right now. Please try again shortly.', 503);
   }
 }

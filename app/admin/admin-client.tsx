@@ -25,6 +25,10 @@ type BriefSubmission = {
   brief: string | null; services: string[]; budget: string | null;
   source: string; created_at: string;
 };
+type AskSubmission = {
+  id: string; reference: string; email: string; message: string;
+  source: string; status: string; email_status: string; created_at: string;
+};
 const WEEKDAYS = [{ value: 1, label: 'Mon' }, { value: 2, label: 'Tue' }, { value: 3, label: 'Wed' }, { value: 4, label: 'Thu' }, { value: 5, label: 'Fri' }, { value: 6, label: 'Sat' }, { value: 7, label: 'Sun' }];
 const TZONES = ['Asia/Kolkata', 'Asia/Dubai', 'Europe/London', 'Europe/Paris', 'America/New_York', 'America/Los_Angeles', 'Asia/Singapore', 'Australia/Sydney', 'UTC'];
 const dateTime = (value: string, timezone: string) => new Intl.DateTimeFormat('en-IN', { timeZone: timezone, dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
@@ -44,6 +48,8 @@ export default function AdminClient() {
   const [data, setData] = useState<Data | null>(null);
   const [briefs, setBriefs] = useState<BriefSubmission[]>([]);
   const [briefTotal, setBriefTotal] = useState(0);
+  const [asks, setAsks] = useState<AskSubmission[]>([]);
+  const [askTotal, setAskTotal] = useState(0);
   const [blocked, setBlocked] = useState<BlockedDate[]>([]);
   const [loading, setLoading] = useState(false);
   const [savingSettings, setSavingSettings] = useState(false);
@@ -51,7 +57,7 @@ export default function AdminClient() {
   const [notice, setNotice] = useState('');
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('all');
-  const [tab, setTab] = useState<'bookings'|'requests'|'briefs'|'availability'>('bookings');
+  const [tab, setTab] = useState<'bookings'|'requests'|'briefs'|'asks'|'availability'>('bookings');
   const [settings, setSettings] = useState<Settings | null>(null);
   const [blockDate, setBlockDate] = useState('');
   const [blockReason, setBlockReason] = useState('Unavailable');
@@ -62,25 +68,33 @@ export default function AdminClient() {
     setLoading(true);
     setError('');
     try {
-      const [bookingResponse, settingsResponse, briefResponse] = await Promise.all([
+      const [bookingResponse, settingsResponse, briefResponse, askResponse] = await Promise.all([
         fetch('/api/admin/bookings?status=all', { cache: 'no-store' }),
         fetch('/api/admin/settings', { cache: 'no-store' }),
         fetch('/api/admin/briefs', { cache: 'no-store' }),
+        fetch('/api/admin/asks', { cache: 'no-store' }),
       ]);
-      const [bookingBody, settingsBody, briefBody] = await Promise.all([bookingResponse.json(), settingsResponse.json(), briefResponse.json()]);
-      if (bookingResponse.status === 401 || settingsResponse.status === 401 || briefResponse.status === 401) {
+      const [bookingBody, settingsBody, briefBody, askBody] = await Promise.all([
+        bookingResponse.json(), settingsResponse.json(), briefResponse.json(), askResponse.json(),
+      ]);
+      if ([bookingResponse, settingsResponse, briefResponse, askResponse].some(response => response.status === 401)) {
         setAuthenticated(false);
         setData(null);
         setBriefs([]);
         setBriefTotal(0);
+        setAsks([]);
+        setAskTotal(0);
         return;
       }
-      if (!bookingResponse.ok || !bookingBody.ok || !settingsResponse.ok || !settingsBody.ok || !briefResponse.ok || !briefBody.ok) {
-        throw new Error(bookingBody.error || settingsBody.error || briefBody.error || 'Could not load admin data.');
+      if (!bookingResponse.ok || !bookingBody.ok || !settingsResponse.ok || !settingsBody.ok
+        || !briefResponse.ok || !briefBody.ok || !askResponse.ok || !askBody.ok) {
+        throw new Error(bookingBody.error || settingsBody.error || briefBody.error || askBody.error || 'Could not load admin data.');
       }
       setData({ bookings: bookingBody.bookings || [], requests: bookingBody.requests || [], settings: bookingBody.settings });
       setBriefs(Array.isArray(briefBody.briefs) ? briefBody.briefs : []);
       setBriefTotal(Number(briefBody.total || 0));
+      setAsks(Array.isArray(askBody.asks) ? askBody.asks : []);
+      setAskTotal(Number(askBody.total || 0));
       setSettings(settingsBody.settings);
       setBlocked(settingsBody.blockedDates || []);
       setAuthenticated(true);
@@ -122,6 +136,14 @@ export default function AdminClient() {
     ].join(' ').toLowerCase().includes(search));
   }, [briefs, query]);
 
+  const filteredAsks = useMemo(() => {
+    const search = query.trim().toLowerCase();
+    if (!search) return asks;
+    return asks.filter(ask => [
+      ask.email, ask.message, ask.reference, ask.source, ask.status, ask.email_status,
+    ].join(' ').toLowerCase().includes(search));
+  }, [asks, query]);
+
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoginError('');
@@ -146,6 +168,8 @@ export default function AdminClient() {
     setData(null);
     setBriefs([]);
     setBriefTotal(0);
+    setAsks([]);
+    setAskTotal(0);
     setNotice('You have signed out.');
   }
 
@@ -295,12 +319,14 @@ export default function AdminClient() {
         <div><span>CANCELLED</span><strong>{cancelled}</strong></div>
         <div><span>PENDING REQUESTS</span><strong>{(data?.requests || []).filter(r => r.status === 'pending').length}</strong></div>
         <div><span>NEW BRIEFS</span><strong>{briefTotal}</strong></div>
+        <div><span>ASK US QUESTIONS</span><strong>{askTotal}</strong></div>
       </div>
 
       <nav className="cx-admin-tabs">
         <button className={tab === 'bookings' ? 'active' : ''} onClick={() => setTab('bookings')}>Bookings</button>
         <button className={tab === 'requests' ? 'active' : ''} onClick={() => setTab('requests')}>Time requests <i>{(data?.requests || []).filter(r => r.status === 'pending').length}</i></button>
         <button className={tab === 'briefs' ? 'active' : ''} onClick={() => setTab('briefs')}>Brief Management <i>{briefTotal}</i></button>
+        <button className={tab === 'asks' ? 'active' : ''} onClick={() => setTab('asks')}>Ask Us <i>{askTotal}</i></button>
         <button className={tab === 'availability' ? 'active' : ''} onClick={() => setTab('availability')}>Availability settings</button>
         <button className="cx-admin-refresh" onClick={() => void load()} disabled={loading}>{loading ? 'Refreshing…' : '↻ Refresh'}</button>
       </nav>
@@ -372,6 +398,51 @@ export default function AdminClient() {
             </div>
           ) : <div className="cx-admin-empty">{briefs.length ? 'No briefs match this search.' : 'No project briefs have been submitted yet.'}</div>}
           <div className="cx-admin-brief-count">Showing the newest {briefs.length} of {briefTotal} submissions.</div>
+        </section>
+      )}
+
+      {tab === 'asks' && (
+        <section className="cx-admin-section">
+          <div className="cx-admin-section-head">
+            <div><span>STILL CURIOUS? · WEBSITE QUESTIONS</span><h2>Ask Us</h2></div>
+            <div className="cx-admin-filters">
+              <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search email, question, reference…" />
+            </div>
+          </div>
+          {filteredAsks.length ? (
+            <div className="cx-admin-ask-list">
+              {filteredAsks.map(ask => (
+                <article className="cx-admin-ask" key={ask.id}>
+                  <div className="cx-admin-ask-date">
+                    <b>{new Date(ask.created_at).getDate().toString().padStart(2, '0')}</b>
+                    <span>{new Intl.DateTimeFormat('en-IN', { month: 'short', year: 'numeric' }).format(new Date(ask.created_at))}</span>
+                  </div>
+                  <div className="cx-admin-ask-main">
+                    <div className="cx-admin-person">
+                      <strong>Website question</strong>
+                      <span className={'cx-admin-status ' + (ask.status === 'new' ? 'pending' : 'confirmed')}>{ask.status.replace('_', ' ')}</span>
+                      <span className={'cx-admin-status ' + (ask.email_status === 'sent' ? 'confirmed' : 'pending')}>
+                        Notification: {ask.email_status.replace('_', ' ')}
+                      </span>
+                    </div>
+                    <a href={'mailto:' + ask.email}>{ask.email}</a>
+                    <div className="cx-admin-booking-meta">
+                      {new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ask.created_at))}
+                      {' · '}{ask.source || 'Still Curious'}
+                    </div>
+                    <p className="cx-admin-ask-copy">{ask.message}</p>
+                    <div className="cx-admin-integration-line">Reference: {ask.reference}</div>
+                  </div>
+                  <div className="cx-admin-ask-actions">
+                    <a href={'mailto:' + ask.email + '?subject=' + encodeURIComponent('Re: your CreatorX question')}>Reply ↗</a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="cx-admin-empty">{asks.length ? 'No questions match this search.' : 'No Ask Us questions have been submitted yet.'}</div>
+          )}
+          <div className="cx-admin-brief-count">Showing the newest {asks.length} of {askTotal} questions.</div>
         </section>
       )}
 
