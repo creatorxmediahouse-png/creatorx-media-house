@@ -2469,7 +2469,7 @@
             </sc-if>
             <sc-if value="{{ bkDone }}" hint-placeholder-val="{{ false }}">
               <div style="padding:18px;border-radius:18px;background:#160b03;color:#F5F4F2;">
-                <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:10.5px;letter-spacing:0.2em;text-transform:uppercase;color:#F25623;">Pending confirmation · {{ bkBookedTypeLabel }}</div>
+                <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:10.5px;letter-spacing:0.2em;text-transform:uppercase;color:#F25623;">{{ bkBookedStatusLabel }} · {{ bkBookedTypeLabel }}</div>
                 <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:20px;margin-top:6px;">{{ bkSummary }}</div>
                 <div style="font-family:'Space Grotesk',sans-serif;font-size:13px;color:#a8a6a0;margin-top:6px;">{{ bkBookedMessage }}</div>
                 <sc-if value="{{ bkHasZoomLink }}" hint-placeholder-val="{{ false }}">
@@ -2583,7 +2583,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#F25623&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#F25623&quot;,&quot;#F04E23&quot;,&quot;#0A65E1&quot;,&quot;#F7B708&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;ctaBandSize&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;banner 3:1&quot;,&quot;options&quot;:[&quot;banner 3:1&quot;,&quot;cinema 21:9&quot;,&quot;classic 2.5:1&quot;,&quot;tall 2:1&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;CTA Band&quot;},&quot;ctaCrop&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;fill&quot;,&quot;options&quot;:[&quot;fit (no crop)&quot;,&quot;fill&quot;,&quot;zoom in&quot;,&quot;zoom more&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;CTA Band&quot;},&quot;ctaTextPosition&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;center&quot;,&quot;options&quot;:[&quot;left&quot;,&quot;center&quot;,&quot;right&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;CTA Band&quot;},&quot;ctaImagePosition&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;top&quot;,&quot;options&quot;:[&quot;top&quot;,&quot;upper&quot;,&quot;center&quot;,&quot;lower&quot;,&quot;bottom&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;CTA Band&quot;},&quot;visionSize&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;large&quot;,&quot;options&quot;:[&quot;compact&quot;,&quot;medium&quot;,&quot;large&quot;,&quot;extra large&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Vision Graphic&quot;},&quot;glow&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;normal&quot;,&quot;options&quot;:[&quot;subtle&quot;,&quot;normal&quot;,&quot;intense&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Light &amp; Shadow&quot;},&quot;shadow&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;medium&quot;,&quot;options&quot;:[&quot;soft&quot;,&quot;medium&quot;,&quot;strong&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Light &amp; Shadow&quot;},&quot;showGrid&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Theme&quot;},&quot;hero3dSize&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:100,&quot;min&quot;:50,&quot;max&quot;:200,&quot;step&quot;:5,&quot;unit&quot;:&quot;%&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;3D cube&quot;},&quot;hero3dX&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:0,&quot;min&quot;:-60,&quot;max&quot;:60,&quot;step&quot;:1,&quot;unit&quot;:&quot;%&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;3D cube&quot;},&quot;hero3dY&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:0,&quot;min&quot;:-60,&quot;max&quot;:60,&quot;step&quot;:1,&quot;unit&quot;:&quot;%&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;3D cube&quot;},&quot;hero3dLightColor&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#bfc1c4&quot;,&quot;options&quot;:[&quot;#bfc1c4&quot;,&quot;#ffffff&quot;,&quot;#ffe2c4&quot;,&quot;#F25623&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;3D cube&quot;},&quot;hero3dLightIntensity&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:60,&quot;min&quot;:0,&quot;max&quot;:250,&quot;step&quot;:5,&quot;unit&quot;:&quot;%&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;3D cube&quot;}}">
 class Component extends DCLogic {
-  state = { faq: -1, ti: 0, svc: 0, ri: 0, pi: 0, cSvc: [1], cBud: 1, cSlot: 0, copied: false, fName: '', fEmail: '', fBrief: '', sent: false, showErr: false, ref: '', replyBy: '', askMsg: '', askEmail: '', askState: 'idle', askErr: '', bkStep: 1, bkDay: -1, bkTime: -1, bkName: '', bkEmail: '', bkPhone: '', bkType: 'zoom', bkBookedType: 'zoom', bkBookedPhone: '', bkJoinUrl: '', bkNote: '', bkBusy: false, bkErr: '', bkAvail: null, bkZone: 1, bkCallCategory: 'discovery', bkBriefReference: '', bkHoldId: '', bkHoldBusy: false, bkHoldRemaining: 0, bkHeldDate: '', bkHeldTime: '', bkHeldSummary: '', bkBookedSummary: '', bkBookedRef: '' };
+  state = { faq: -1, ti: 0, svc: 0, ri: 0, pi: 0, cSvc: [1], cBud: 1, cSlot: 0, copied: false, fName: '', fEmail: '', fBrief: '', sent: false, showErr: false, ref: '', replyBy: '', askMsg: '', askEmail: '', askState: 'idle', askErr: '', bkStep: 1, bkDay: -1, bkTime: -1, bkName: '', bkEmail: '', bkPhone: '', bkType: 'zoom', bkBookedType: 'zoom', bkBookedStatus: 'pending', bkBookedPhone: '', bkJoinUrl: '', bkNote: '', bkBusy: false, bkErr: '', bkAvail: null, bkZone: 1, bkCallCategory: 'discovery', bkBriefReference: '', bkHoldId: '', bkHoldBusy: false, bkHoldRemaining: 0, bkHeldDate: '', bkHeldTime: '', bkHeldSummary: '', bkBookedSummary: '', bkBookedRef: '' };
   bkDayList() {
     const out = []; const d = new Date();
     while (out.length < 15) { d.setDate(d.getDate() + 1); out.push(new Date(d)); }
@@ -2782,7 +2782,9 @@ class Component extends DCLogic {
             bkHeldDate: '', bkHeldTime: '', bkHeldSummary: '',
             bkBookedSummary: summary, bkBookedRef: hold.booking_reference || '',
             bkBookedType: hold.meeting_type === 'phone' ? 'phone' : 'zoom',
+            bkBookedStatus: hold.booking_status || 'pending',
             bkBookedPhone: hold.phone || '',
+            bkJoinUrl: hold.zoom_join_url || '',
             bkCallCategory: hold.call_category || 'discovery',
             bkBriefReference: hold.brief_reference || '',
           });
@@ -2860,7 +2862,7 @@ class Component extends DCLogic {
         .channel('creatorx-public-booking-availability')
         .on('postgres_changes', {
           event: '*', schema: 'public', table: 'booking_availability_events',
-        }, () => this.refreshBookingAvailability())
+        }, () => { this.refreshBookingAvailability(); this.restoreBookingHold(); })
         .subscribe();
     } catch (error) {
       // Polling remains active as a safe fallback if Realtime is unavailable.
@@ -3929,9 +3931,14 @@ class Component extends DCLogic {
             ? 'We will call the phone number you provide at the selected time.'
             : 'Choose a time and we will arrange your video meeting. The Zoom link appears here when the website meeting connection is active.',
           bkBookedTypeLabel: st.bkBookedType === 'phone' ? 'Phone call' : 'Zoom video meeting',
-          bkBookedMessage: st.bkBookedType === 'phone'
-            ? 'Your call request is pending confirmation. The CreatorX team will call ' + (st.bkBookedPhone || 'your phone number') + ' once the request is confirmed.'
-            : 'Your call request is pending confirmation. The selected time will remain reserved while the CreatorX team reviews it. A Zoom link will be sent after confirmation.',
+          bkBookedStatusLabel: st.bkBookedStatus === 'confirmed' ? 'Confirmed' : 'Pending confirmation',
+          bkBookedMessage: st.bkBookedStatus === 'confirmed'
+            ? (st.bkBookedType === 'phone'
+              ? 'Your phone call is confirmed. The CreatorX team will call ' + (st.bkBookedPhone || 'your phone number') + ' at the selected time.'
+              : 'Your video meeting is confirmed. Use the Zoom link below to join.')
+            : (st.bkBookedType === 'phone'
+              ? 'Your call request is pending confirmation. The CreatorX team will call ' + (st.bkBookedPhone || 'your phone number') + ' once the request is confirmed.'
+              : 'Your call request is pending confirmation. The selected time will remain reserved while the CreatorX team reviews it. A Zoom link will be sent after confirmation.'),
           bkHoldCountdown: Math.floor((st.bkHoldRemaining || 0) / 60) + ':' + String((st.bkHoldRemaining || 0) % 60).padStart(2, '0'),
           bkHoldStatus: st.bkHoldBusy ? 'Securing this time…' : (st.bkHoldId && st.bkHoldRemaining > 0 ? 'Slot held for ' + (Math.floor(st.bkHoldRemaining / 60) + ':' + String(st.bkHoldRemaining % 60).padStart(2, '0')) + ' · Submit within 15 minutes.' : 'Choose an available time to start a 15-minute reservation.'),
           bkConfirmDisabled: st.bkBusy || st.bkHoldBusy || !st.bkHoldId || st.bkHoldRemaining <= 0,
@@ -4028,7 +4035,7 @@ class Component extends DCLogic {
               }
               this.clearBookingHoldTimer();
               this.setState({
-                bkBusy: false, bkStep: 4, bkBookedType: st.bkType,
+                bkBusy: false, bkStep: 4, bkBookedType: st.bkType, bkBookedStatus: 'pending',
                 bkBookedPhone: st.bkPhone, bkJoinUrl: '', bkBookedRef: j.ref || '',
                 bkBookedSummary: st.bkHeldSummary || this.bookingSlotSummary(st.bkHeldDate, st.bkHeldTime),
                 bkHeldDate: '', bkHeldTime: '', bkHeldSummary: '',
