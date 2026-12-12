@@ -2424,7 +2424,7 @@
             <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;"><sc-for list="{{ bkSteps }}" as="st" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:6px;"><span style="height:3px;border-radius:999px;background:{{ st.bar }};"></span><span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:10.5px;letter-spacing:0.08em;color:{{ st.fg }};">{{ st.t }}</span></div></sc-for></div>
             <sc-if value="{{ bkS1 }}" hint-placeholder-val="{{ true }}">
               <div style="display:flex;justify-content:space-between;align-items:baseline;"><span style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:17px;color:#160b03;">Pick a day</span><span style="font-family:'Space Mono','Space Grotesk',monospace;font-size:11px;color:rgba(22,11,3,0.7);">{{ bkMonth }}</span></div>
-              <div class="cx-booking-days" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;"><sc-for list="{{ bkDays }}" as="dy" hint-placeholder-count="10"><button type="button" onClick="{{ dy.pick }}" style="padding:10px 4px;border-radius:14px;border:1px solid {{ dy.bd }};background:{{ dy.bg }};cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:{{ dy.op }};"><span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:9.5px;letter-spacing:0.14em;text-transform:uppercase;color:{{ dy.sub }};">{{ dy.w }}</span><span style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:22px;line-height:1;color:{{ dy.fg }};">{{ dy.d }}</span><span style="font-family:'Space Grotesk',sans-serif;font-size:9.5px;color:{{ dy.sub }};">{{ dy.n }}</span></button></sc-for></div>
+              <div class="cx-booking-days" style="display:grid;grid-template-columns:repeat({{ bkDayColumns }},minmax(0,1fr));gap:8px;"><sc-for list="{{ bkDays }}" as="dy" hint-placeholder-count="10"><button type="button" onClick="{{ dy.pick }}" style="padding:10px 4px;border-radius:14px;border:1px solid {{ dy.bd }};background:{{ dy.bg }};cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:{{ dy.op }};"><span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:9.5px;letter-spacing:0.14em;text-transform:uppercase;color:{{ dy.sub }};">{{ dy.w }}</span><span style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:22px;line-height:1;color:{{ dy.fg }};">{{ dy.d }}</span><span style="font-family:'Space Grotesk',sans-serif;font-size:9.5px;color:{{ dy.sub }};">{{ dy.n }}</span></button></sc-for></div>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:rgba(22,11,3,0.08);border:1px dashed rgba(22,11,3,0.3);"><span style="font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:#160b03;"><span style="font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:15px;">{{ bkReqHint }}</span></span><button type="button" onClick="{{ bkReqOpen }}" style="padding:8px 13px;border-radius:999px;border:none;background:#160b03;color:#F5F4F2;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:11.5px;white-space:nowrap;">Request a time &rarr;</button></div>
             </sc-if>
             <sc-if value="{{ bkS2 }}" hint-placeholder-val="{{ false }}">
@@ -2438,8 +2438,13 @@
             <sc-if value="{{ bkS3 }}" hint-placeholder-val="{{ false }}">
               <div style="display:flex;justify-content:space-between;align-items:baseline;"><span style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:17px;color:#160b03;">{{ bkSummary }}</span><button type="button" onClick="{{ bkBack }}" style="border:none;background:none;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:12px;color:#160b03;">&larr; Change time</button></div>
               <div style="padding:10px 13px;border-radius:12px;background:rgba(22,11,3,0.08);font-family:'Space Grotesk',sans-serif;font-size:11.5px;line-height:1.5;color:rgba(22,11,3,0.8);">{{ bkHoldStatus }}</div>
-              <input value="{{ bkName }}" onChange="{{ bkOnName }}" placeholder="Your name" style="width:100%;padding:13px 16px;border-radius:14px;border:1px solid rgba(22,11,3,0.2);background:rgba(255,255,255,0.85);font-family:'Space Grotesk',sans-serif;font-size:15px;color:#160b03;outline:none;" aria-label="Your name" autocomplete="name" maxlength="120">
-              <input type="email" value="{{ bkEmail }}" onChange="{{ bkOnEmail }}" placeholder="Your email address" style="width:100%;padding:13px 16px;border-radius:14px;border:1px solid rgba(22,11,3,0.2);background:rgba(255,255,255,0.85);font-family:'Space Grotesk',sans-serif;font-size:15px;color:#160b03;outline:none;" aria-label="Your email address" autocomplete="email" inputmode="email" maxlength="254">
+              <sc-if value="{{ bkIsDiscovery }}" hint-placeholder-val="{{ true }}">
+                <input value="{{ bkName }}" onChange="{{ bkOnName }}" placeholder="Your name" style="width:100%;padding:13px 16px;border-radius:14px;border:1px solid rgba(22,11,3,0.2);background:rgba(255,255,255,0.85);font-family:'Space Grotesk',sans-serif;font-size:15px;color:#160b03;outline:none;" aria-label="Your name" autocomplete="name" maxlength="120">
+                <input type="email" value="{{ bkEmail }}" onChange="{{ bkOnEmail }}" placeholder="Your email address" style="width:100%;padding:13px 16px;border-radius:14px;border:1px solid rgba(22,11,3,0.2);background:rgba(255,255,255,0.85);font-family:'Space Grotesk',sans-serif;font-size:15px;color:#160b03;outline:none;" aria-label="Your email address" autocomplete="email" inputmode="email" maxlength="254">
+              </sc-if>
+              <sc-if value="{{ bkIsBriefDiscussion }}" hint-placeholder-val="{{ false }}">
+                <div style="padding:11px 14px;border-radius:12px;background:rgba(22,11,3,0.06);font-family:'Space Grotesk',sans-serif;font-size:12px;line-height:1.5;color:rgba(22,11,3,0.72);">Your name and email are already attached from your submitted project brief.</div>
+              </sc-if>
               <div style="display:flex;flex-direction:column;gap:9px;padding:13px 14px;border-radius:14px;background:rgba(22,11,3,0.07);border:1px solid rgba(22,11,3,0.1);">
                 <sc-if value="{{ bkIsDiscovery }}" hint-placeholder-val="{{ true }}">
                   <span style="font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:rgba(22,11,3,0.65);">Discovery call · Zoom only</span>
@@ -2451,6 +2456,11 @@
                   <strong style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:18px;color:#160b03;">Schedule a phone call with CreatorX</strong>
                   <span style="font-family:'Space Grotesk',sans-serif;font-size:11px;line-height:1.5;color:rgba(22,11,3,0.65);">{{ bkMeetingHint }}</span>
                   <input type="tel" value="{{ bkPhone }}" onChange="{{ bkOnPhone }}" placeholder="Phone number we should call" style="width:100%;padding:13px 16px;border-radius:14px;border:1px solid rgba(22,11,3,0.2);background:rgba(255,255,255,0.85);font-family:'Space Grotesk',sans-serif;font-size:15px;color:#160b03;outline:none;" aria-label="Phone number we should call" autocomplete="tel" inputmode="tel" maxlength="40">
+                  <label style="display:flex;align-items:center;gap:10px;padding:11px 2px;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;color:#160b03;cursor:pointer;">
+                    <input type="checkbox" checked="{{ bkWhatsappAvailable }}" onChange="{{ bkOnWhatsappAvailable }}" style="width:18px;height:18px;accent-color:#F25623;flex:none;">
+                    <span>WhatsApp available on this number</span>
+                    <span style="margin-left:auto;font-size:11px;font-weight:600;color:rgba(22,11,3,0.6);">{{ bkWhatsappStatus }}</span>
+                  </label>
                 </sc-if>
               </div>
               <textarea rows="2" value="{{ bkNote }}" onChange="{{ bkOnNote }}" placeholder="Anything we should know? (optional)" style="width:100%;padding:13px 16px;border-radius:14px;border:1px solid rgba(22,11,3,0.2);background:rgba(255,255,255,0.85);font-family:'Space Grotesk',sans-serif;font-size:15px;color:#160b03;outline:none;resize:vertical;" aria-label="Anything we should know? (optional)" maxlength="5000"></textarea>
@@ -2585,10 +2595,11 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#F25623&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#F25623&quot;,&quot;#F04E23&quot;,&quot;#0A65E1&quot;,&quot;#F7B708&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;ctaBandSize&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;banner 3:1&quot;,&quot;options&quot;:[&quot;banner 3:1&quot;,&quot;cinema 21:9&quot;,&quot;classic 2.5:1&quot;,&quot;tall 2:1&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;CTA Band&quot;},&quot;ctaCrop&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;fill&quot;,&quot;options&quot;:[&quot;fit (no crop)&quot;,&quot;fill&quot;,&quot;zoom in&quot;,&quot;zoom more&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;CTA Band&quot;},&quot;ctaTextPosition&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;center&quot;,&quot;options&quot;:[&quot;left&quot;,&quot;center&quot;,&quot;right&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;CTA Band&quot;},&quot;ctaImagePosition&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;top&quot;,&quot;options&quot;:[&quot;top&quot;,&quot;upper&quot;,&quot;center&quot;,&quot;lower&quot;,&quot;bottom&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;CTA Band&quot;},&quot;visionSize&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;large&quot;,&quot;options&quot;:[&quot;compact&quot;,&quot;medium&quot;,&quot;large&quot;,&quot;extra large&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Vision Graphic&quot;},&quot;glow&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;normal&quot;,&quot;options&quot;:[&quot;subtle&quot;,&quot;normal&quot;,&quot;intense&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Light &amp; Shadow&quot;},&quot;shadow&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;medium&quot;,&quot;options&quot;:[&quot;soft&quot;,&quot;medium&quot;,&quot;strong&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Light &amp; Shadow&quot;},&quot;showGrid&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Theme&quot;},&quot;hero3dSize&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:100,&quot;min&quot;:50,&quot;max&quot;:200,&quot;step&quot;:5,&quot;unit&quot;:&quot;%&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;3D cube&quot;},&quot;hero3dX&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:0,&quot;min&quot;:-60,&quot;max&quot;:60,&quot;step&quot;:1,&quot;unit&quot;:&quot;%&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;3D cube&quot;},&quot;hero3dY&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:0,&quot;min&quot;:-60,&quot;max&quot;:60,&quot;step&quot;:1,&quot;unit&quot;:&quot;%&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;3D cube&quot;},&quot;hero3dLightColor&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#bfc1c4&quot;,&quot;options&quot;:[&quot;#bfc1c4&quot;,&quot;#ffffff&quot;,&quot;#ffe2c4&quot;,&quot;#F25623&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;3D cube&quot;},&quot;hero3dLightIntensity&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:60,&quot;min&quot;:0,&quot;max&quot;:250,&quot;step&quot;:5,&quot;unit&quot;:&quot;%&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;3D cube&quot;}}">
 class Component extends DCLogic {
-  state = { faq: -1, ti: 0, svc: 0, ri: 0, pi: 0, cSvc: [1], cBud: 1, cSlot: 0, copied: false, fName: '', fEmail: '', fBrief: '', sent: false, showErr: false, ref: '', replyBy: '', askMsg: '', askEmail: '', askState: 'idle', askErr: '', bkStep: 1, bkDay: -1, bkTime: -1, bkName: '', bkEmail: '', bkPhone: '', bkType: 'zoom', bkBookedType: 'zoom', bkBookedStatus: 'pending', bkBookedPhone: '', bkJoinUrl: '', bkNote: '', bkBusy: false, bkErr: '', bkAvail: null, bkZone: 1, bkCallCategory: 'discovery', bkBriefReference: '', bkHoldId: '', bkHoldBusy: false, bkHoldRemaining: 0, bkHeldDate: '', bkHeldTime: '', bkHeldSummary: '', bkBookedSummary: '', bkBookedRef: '' };
+  state = { faq: -1, ti: 0, svc: 0, ri: 0, pi: 0, cSvc: [1], cBud: 1, cSlot: 0, copied: false, fName: '', fEmail: '', fBrief: '', sent: false, showErr: false, ref: '', replyBy: '', askMsg: '', askEmail: '', askState: 'idle', askErr: '', bkStep: 1, bkDay: -1, bkTime: -1, bkName: '', bkEmail: '', bkPhone: '', bkWhatsappAvailable: false, bkType: 'zoom', bkBookedType: 'zoom', bkBookedStatus: 'pending', bkBookedPhone: '', bkJoinUrl: '', bkNote: '', bkBusy: false, bkErr: '', bkAvail: null, bkZone: 1, bkCallCategory: 'discovery', bkBriefReference: '', bkHoldId: '', bkHoldBusy: false, bkHoldRemaining: 0, bkHeldDate: '', bkHeldTime: '', bkHeldSummary: '', bkBookedSummary: '', bkBookedRef: '' };
   bkDayList() {
     const out = []; const d = new Date();
-    while (out.length < 15) { d.setDate(d.getDate() + 1); out.push(new Date(d)); }
+    const visibleDays = this.state.bkCallCategory === 'brief_discussion' ? 4 : 15;
+    while (out.length < visibleDays) { d.setDate(d.getDate() + 1); out.push(new Date(d)); }
     return out;
   }
   bkKey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -3934,6 +3945,9 @@ class Component extends DCLogic {
             : '30 min · Zoom · Free',
           bkFree: st.bkUnavailable ? 'Availability unavailable — email us' : (!st.bkAvail ? 'Checking availability…' : freeCount + ' of 15 days open'),
           bkPhoneMode: st.bkCallCategory === 'brief_discussion',
+          bkWhatsappAvailable: st.bkWhatsappAvailable === true,
+          bkWhatsappStatus: st.bkWhatsappAvailable === true ? 'Available' : 'Not available',
+          bkDayColumns: st.bkCallCategory === 'brief_discussion' ? 4 : 5,
           bkMeetingHint: st.bkCallCategory === 'brief_discussion'
             ? 'The CreatorX team will call the number you provide at your selected time.'
             : 'A free 30-minute discovery conversation hosted on Zoom. No phone call option is used for discovery bookings.',
@@ -3984,6 +3998,7 @@ class Component extends DCLogic {
           bkOnEmail: (e) => this.setState({ bkEmail: e.target.value, bkErr: '' }),
           bkOnNote: (e) => this.setState({ bkNote: e.target.value }),
           bkOnPhone: (e) => this.setState({ bkPhone: e.target.value, bkErr: '' }),
+          bkOnWhatsappAvailable: (e) => this.setState({ bkWhatsappAvailable: !!e.target.checked }),
           bkPickZoom: () => this.setState({ bkType: 'zoom', bkErr: '' }),
           bkPickPhone: () => this.setState({ bkType: 'phone', bkErr: '' }),
           bkBack: () => {
@@ -3999,7 +4014,7 @@ class Component extends DCLogic {
             this.rotateBookingVisitorToken();
             this.setState({
               bkStep: 1, bkDay: -1, bkTime: -1, bkNote: '', bkCallCategory: 'discovery',
-              bkType: 'zoom', bkBookedType: 'zoom',
+              bkType: 'zoom', bkBookedType: 'zoom', bkWhatsappAvailable: false,
               bkBriefReference: '', bkBookedRef: '', bkBookedSummary: '', bkBookedStatus: 'pending',
               bkHeldDate: '', bkHeldTime: '', bkHeldSummary: '',
             });
@@ -4027,6 +4042,7 @@ class Component extends DCLogic {
                 body: JSON.stringify({
                   holdId: st.bkHoldId, visitorToken: this.bookingVisitorToken(),
                   name: st.bkName, email: st.bkEmail, phone: st.bkPhone,
+                  whatsappAvailable: st.bkCallCategory === 'brief_discussion' && st.bkWhatsappAvailable === true,
                   company: '', purpose: st.bkNote, meetingType,
                   callCategory: st.bkCallCategory || 'discovery',
                   briefReference: st.bkBriefReference || null,
@@ -4122,8 +4138,10 @@ class Component extends DCLogic {
               (st.fBrief || '').trim() ? 'Brief: ' + (st.fBrief || '').trim() : '',
             ].filter(Boolean).join('\n').slice(0, 1750);
             this.releaseBookingHold();
+            this._bkLoaded = false;
             this.setState({
               sent: false,
+              bkWhatsappAvailable: false,
               bkStep: 1, bkDay: -1, bkTime: -1, bkName: (st.fName || '').trim(),
               bkEmail: (st.fEmail || '').trim(), bkPhone: '', bkType: 'phone',
               bkNote: bookingContext, bkErr: '', bkBookedType: 'phone', bkBookedPhone: '', bkJoinUrl: '',
