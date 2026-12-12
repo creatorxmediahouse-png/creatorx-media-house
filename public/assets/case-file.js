@@ -90,6 +90,9 @@
       peek: peek,
       peekRoom: peekRoom,
       tabRoom: tabRoom,
+      // Leave a 4px tuck beneath the front flap. The sheet is shifted up
+      // by the rest of the flap overlap so its footer remains fully visible.
+      coverOverlap: Math.max(0, overlap + tabRoom - 4),
       foldOpen: foldOpen,
       sC: sC,
       sO: sO,
@@ -121,10 +124,12 @@ function progress() {
     var y = lerp(G.yC, G.yO, opening);
     var fold = G.foldOpen * opening;
 
-    // Before opening, the pages remain behind the front cover. Once the
-    // folder starts opening, lift the complete page stack above the lowered
-    // flap so no sheet is visually sliced by the cover edge.
-    E.filesBox.style.zIndex = opening > 0.01 ? '4' : '2';
+    // Keep the page stack in the middle layer: folder body behind (0),
+    // sheets in the pocket (2), and the moving front flap above them (3).
+    // Never lift the full stack above the flap; that makes the folder look
+    // like it is behind the page.
+    E.filesBox.style.zIndex = '2';
+    E.cover.style.zIndex = '3';
 
     E.rig.style.transform = 'translate(-50%, ' + y.toFixed(1) + 'px) scale(' + s.toFixed(4) + ')';
     if (E.under) E.under.style.transform = 'translateY(' + fold.toFixed(1) + 'px)';
@@ -142,7 +147,7 @@ function progress() {
     E.files.forEach(function (f, i) {
       var depth = 0;
       for (var j = i + 1; j < e.length; j++) depth += e[j];
-      var ty = (1 - e[i]) * start - depth * G.peek;
+      var ty = (1 - e[i]) * start - e[i] * G.coverOverlap - depth * G.peek;
       var sc = 1 - depth * 0.035;
       var rot = window.innerWidth < 600 ? 0 : TILT[i] + (1 - e[i]) * 2.5;
 
