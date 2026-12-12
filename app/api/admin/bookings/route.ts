@@ -8,6 +8,25 @@ import { processBookingNotifications } from '../../../../lib/booking-notificatio
 
 export const runtime = 'nodejs';
 
+type AdminBookingUpdate = {
+  id: string;
+  reference: string;
+  start_at: string;
+  end_at: string;
+  status: string;
+  full_name: string;
+  email: string;
+  phone?: string | null;
+  company?: string | null;
+  purpose?: string | null;
+  timezone: string;
+  zoom_status?: string | null;
+  calendar_status?: string | null;
+  zoom_meeting_id?: string | null;
+  zoom_join_url?: string | null;
+  calendar_event_id?: string | null;
+};
+
 const ACTIONS = ['confirm', 'reject', 'cancel', 'reschedule'] as const;
 
 export async function GET(req: Request) {
@@ -47,7 +66,7 @@ export async function PATCH(req: Request) {
       catch { return failure('Choose a valid new meeting time.', 400); }
     }
 
-    const booking = await bookingRpc<Record<string, unknown>>('admin_update_booking', {
+    const booking = await bookingRpc<AdminBookingUpdate>('admin_update_booking', {
       p_reference: data.reference,
       p_action: data.action,
       p_start_at: startAt,
