@@ -2416,7 +2416,7 @@
               <button type="button" onClick="{{ copyEmail }}" style="padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.04);color:#F5F4F2;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:12px;cursor:pointer;">{{ copyLabel }}</button>
             </div>
           </div>
-          <div id="booking-call" class="cxnumc" style="flex:1;position:relative;overflow:hidden;border-radius:26px;padding:24px;background:radial-gradient(120% 80% at 100% 0%,rgba(255,255,255,0.2),transparent 55%),#F25623;border:1px solid transparent;box-shadow:0 40px 80px -40px rgba(242,86,35,0.7);display:flex;flex-direction:column;gap:16px;">
+          <div id="booking-call" tabindex="-1" class="cxnumc" style="scroll-margin-top:clamp(80px,8vh,120px);flex:1;position:relative;overflow:hidden;border-radius:26px;padding:24px;background:radial-gradient(120% 80% at 100% 0%,rgba(255,255,255,0.2),transparent 55%),#F25623;border:1px solid transparent;box-shadow:0 40px 80px -40px rgba(242,86,35,0.7);display:flex;flex-direction:column;gap:16px;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
               <div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:10.5px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(22,11,3,0.7);">Book a Discovery Call</div><div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:26px;letter-spacing:-0.025em;color:#160b03;margin-top:6px;">30 min · Zoom · Free</div></div>
               <span style="display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:#160b03;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:11px;color:#F5F4F2;white-space:nowrap;"><span style="width:6px;height:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;"></span>{{ bkFree }}</span>
@@ -2474,7 +2474,7 @@
             <p style="font-size:15px;line-height:1.6;color:#9a988f;margin:14px 0 0;max-width:38ch;">A strategist will reply by <b style="color:#F5F4F2;">{{ replyBy }}</b> Dubai time with a first game plan.</p>
             <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px;"><sc-for list="{{ sentTags }}" as="tg" hint-placeholder-count="2"><span style="padding:6px 12px;border-radius:999px;background:rgba(242,86,35,0.12);border:1px solid rgba(242,86,35,0.4);font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12px;color:#ffb27a;">{{ tg }}</span></sc-for></div>
             <div style="display:flex;align-items:center;gap:14px;margin-top:22px;padding:10px 16px;border-radius:14px;border:1px dashed rgba(255,255,255,0.18);font-family:'Space Mono','Space Grotesk',monospace;font-size:12px;color:#d0cec9;">REF <span style="color:#F25623;font-weight:700;">{{ briefRef }}</span></div>
-            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:24px;"><a href="https://www.creatorxmediahouse.com/#booking-call" target="_top" aria-label="Open the 30-minute CreatorX discovery call scheduler" style="display:inline-flex;align-items:center;gap:10px;padding:8px 8px 8px 20px;border-radius:999px;background:#F25623;color:#160b03;font-weight:700;font-size:14px;">Book the call <span style="width:34px;height:34px;border-radius:50%;background:#160b03;color:#F25623;display:grid;place-items:center;"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M7 17 17 7"></path><path d="M9 7h8v8"></path></svg></span></a><button type="button" onClick="{{ resetBrief }}" style="padding:12px 20px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#F5F4F2;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;cursor:pointer;">Send another</button></div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:24px;"><button type="button" onClick="{{ openBooking }}" aria-label="Open the 30-minute CreatorX discovery call scheduler" style="display:inline-flex;align-items:center;gap:10px;padding:8px 8px 8px 20px;border:0;border-radius:999px;background:#F25623;color:#160b03;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;cursor:pointer;">Book the call <span style="width:34px;height:34px;border-radius:50%;background:#160b03;color:#F25623;display:grid;place-items:center;"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M7 17 17 7"></path><path d="M9 7h8v8"></path></svg></span></button><button type="button" onClick="{{ resetBrief }}" style="padding:12px 20px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#F5F4F2;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;cursor:pointer;">Send another</button></div>
           </div></sc-if>
           <div style="position:relative;display:flex;flex-direction:column;gap:28px;">
             <div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#77756f;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;"><span>New brief · 4 steps</span><span style="display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.3);font-weight:700;font-size:11px;letter-spacing:0;text-transform:none;color:#4ade80;white-space:nowrap;"><span style="width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;animation:cxblink 1.6s ease-in-out infinite;"></span>Replies in 24h</span></div><div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(30px,3vw,40px);letter-spacing:-0.03em;line-height:1.05;color:#F5F4F2;">Let's Work Together<span style="color:#F25623;">.</span></div><div style="font-family:'Space Grotesk',sans-serif;font-size:16px;line-height:1.55;color:#d0cec9;margin-top:8px;">Have a project in mind? Tell us about your ideas, requirements and goals. Share your project details, and our team will get back to you.</div></div><div style="display:flex;flex-direction:column;gap:10px;margin-top:-8px;"><div style="display:flex;justify-content:space-between;align-items:baseline;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;"><span style="color:#a8a6a0;">Brief strength</span><span style="color:#F25623;">{{ briefLabel }}</span></div><div style="position:relative;height:6px;border-radius:999px;background:rgba(255,255,255,0.08);box-shadow:inset 0 1px 2px rgba(0,0,0,0.5);overflow:hidden;"><span style="position:absolute;left:0;top:0;bottom:0;width:{{ briefPct }}%;border-radius:inherit;background:linear-gradient(90deg,#c43d10,#F25623 60%,#ffb27a);box-shadow:0 0 14px rgba(242,86,35,0.8);transition:width .6s cubic-bezier(.22,.61,.36,1);"></span></div></div>
@@ -2570,12 +2570,23 @@ class Component extends DCLogic {
   }
   bkKey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   async bkLoad() {
-    if (this._bkLoaded) return; this._bkLoaded = true;
+    if (this._bkLoaded || this._bkLoading) return;
+    this._bkLoading = true;
     try {
       const days = this.bkDayList();
-      const r = await fetch('/api/booking/availability?from=' + this.bkKey(days[0]) + '&to=' + this.bkKey(days[days.length - 1]) + '&timezone=Asia%2FDubai');
-      const j = await r.json(); if (r.ok && j.ok && j.slots && typeof j.slots === 'object') this.setState({ bkAvail: j.slots, bkUnavailable: false }); else this.setState({ bkUnavailable: true });
-    } catch (e) { this.setState({ bkUnavailable: true }); }
+      const r = await fetch('/api/booking/availability?from=' + this.bkKey(days[0]) + '&to=' + this.bkKey(days[days.length - 1]) + '&timezone=Asia%2FDubai', { cache: 'no-store' });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok && j.slots && typeof j.slots === 'object') {
+        this._bkLoaded = true;
+        this.setState({ bkAvail: j.slots, bkUnavailable: false });
+      } else {
+        this.setState({ bkUnavailable: true });
+      }
+    } catch (e) {
+      this.setState({ bkUnavailable: true });
+    } finally {
+      this._bkLoading = false;
+    }
   }
   bkSlots(key) { const a = this.state.bkAvail; return a && Array.isArray(a[key]) ? a[key].filter((t) => typeof t === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t)) : []; }
   clockRef = (el) => {
@@ -3712,6 +3723,25 @@ class Component extends DCLogic {
             }
           },
           resetBrief: () => this.setState({ sent: false, fName: '', fEmail: '', fBrief: '' }),
+          openBooking: () => {
+            this.setState({ sent: false });
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+              const target = document.getElementById('booking-call');
+              if (!target) {
+                window.location.assign('/#contact');
+                return;
+              }
+              if (window.history && window.history.replaceState) {
+                window.history.replaceState(null, '', '#booking-call');
+              }
+              target.scrollIntoView({
+                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                block: 'center',
+              });
+              this.bkLoad();
+              target.focus({ preventScroll: true });
+            }));
+          },
         };
       })(),
       roster: this.rosterList.map((r, i) => ({ no: String(i + 1).padStart(2, '0'), title: r.title, followers: r.followers,
