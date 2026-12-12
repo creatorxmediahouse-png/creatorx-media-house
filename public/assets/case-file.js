@@ -42,8 +42,8 @@
     return !!(E.scene && E.rig && E.cover && E.filesBox);
   }
 
-  // The desktop animation writes inline transforms, visibility and shade.
-  // Remove those values on touch/small screens so the stacked layout is clean.
+  // Clear inline animation state only when the visitor explicitly requests
+  // reduced motion; touch devices keep the same scroll-driven sequence.
   var staticScene = null;
   function clearAnimatedStyles() {
     if (!els() || staticScene === E.scene) return;
@@ -109,7 +109,14 @@
     E.cover.style.transform = 'translateY(' + fold.toFixed(1) + 'px)';
 
     var e = ENTER.map(function (r) { return ease(seg(p, r)); });
-    var start = Math.max(0, G.tabRoom + fold - G.peekRoom + 14);
+    // When the folder is closed, every sheet must sit fully behind the
+    // cover. Include the cover's full height, not just its top edge, so no
+    // lower card can peek out beneath the paper during the closed state.
+    var start = Math.max(0, G.tabRoom + fold + E.cover.offsetHeight - G.peekRoom + 14);
+    var closing = ease(seg(p, CLOSE));
+    // Reverse the four reveal states while the cover closes. This prevents
+    // the final comparison card from remaining exposed under the closed cover.
+    e = e.map(function (value) { return value * (1 - closing); });
     var active = -1;
     E.files.forEach(function (f, i) {
       var depth = 0;
