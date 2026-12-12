@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 
 type Booking = {
   id: string; reference: string; start_at: string; end_at: string; status: string;
@@ -317,7 +318,7 @@ export default function AdminClient() {
   if (checking) return <div className="cx-admin-center">Checking admin session…</div>;
   if (!authenticated) return (
     <section className="cx-admin-login">
-      <a href="/" className="cx-admin-back">← CreatorX Media House</a>
+      <Link href="/" className="cx-admin-back">← CreatorX Media House</Link>
       <div className="cx-admin-brand">CREATORX <span>·</span> OPERATIONS</div>
       <h1>Booking<br /><em>dashboard.</em></h1>
       <p>Private access for managing discovery calls.</p>
@@ -340,7 +341,7 @@ export default function AdminClient() {
     <div className="cx-admin-shell">
       <header className="cx-admin-header">
         <div><div className="cx-admin-brand">CREATORX <span>·</span> OPERATIONS</div><h1>Booking <em>dashboard</em></h1></div>
-        <div className="cx-admin-header-actions"><a href="/#contact">Open public booking section ↗</a><button onClick={signOut}>Sign out</button></div>
+        <div className="cx-admin-header-actions"><Link href="/#contact">Open public booking section ↗</Link><button onClick={signOut}>Sign out</button></div>
       </header>
 
       <div className="cx-admin-stats">
@@ -383,7 +384,7 @@ export default function AdminClient() {
                 <article className="cx-admin-booking" key={booking.id}>
                   <div className="cx-admin-booking-date"><b>{new Intl.DateTimeFormat('en-IN', { timeZone: booking.timezone, day: '2-digit' }).format(new Date(booking.start_at))}</b><span>{new Intl.DateTimeFormat('en-IN', { timeZone: booking.timezone, month: 'short', year: 'numeric' }).format(new Date(booking.start_at))}</span></div>
                   <div className="cx-admin-booking-main">
-                    <div className="cx-admin-person"><strong>{booking.full_name}</strong><span className={'cx-admin-status ' + (booking.status === 'confirmed' && Date.parse(booking.end_at) < Date.now() ? 'completed' : booking.status)}>{booking.status === 'confirmed' && Date.parse(booking.end_at) < Date.now() ? 'Completed' : booking.status === 'pending' ? 'Pending confirmation' : booking.status}</span><span className="cx-admin-call-category">{(booking.call_category || 'discovery') === 'brief_discussion' ? 'Brief discussion call' : 'Discovery call'}</span></div>
+                    <div className="cx-admin-person"><strong>{booking.full_name}</strong><span className={'cx-admin-status ' + (booking.status === 'confirmed' && Date.parse(booking.end_at) < clockNow ? 'completed' : booking.status)}>{booking.status === 'confirmed' && Date.parse(booking.end_at) < Date.now() ? 'Completed' : booking.status === 'pending' ? 'Pending confirmation' : booking.status}</span><span className="cx-admin-call-category">{(booking.call_category || 'discovery') === 'brief_discussion' ? 'Brief discussion call' : 'Discovery call'}</span></div>
                     <a href={'mailto:' + booking.email}>{booking.email}</a>
                     <div className="cx-admin-booking-meta">{dateTime(booking.start_at, booking.timezone)} · {Math.round((Date.parse(booking.end_at) - Date.parse(booking.start_at)) / 60000)} min · {booking.timezone}</div>
                     <div className="cx-admin-detail-line">{[booking.phone, booking.company, (booking.purpose || '').replace(/^\[Meeting type: (?:phone|zoom)\]\s*/i, '')].filter(Boolean).join(' · ') || 'No additional details'}</div>
@@ -409,7 +410,7 @@ export default function AdminClient() {
                       <button className="danger" onClick={() => void updateBookingAction(booking, 'reject')}>Reject</button>
                       <button className="danger" onClick={() => void cancelBooking(booking)}>Cancel</button>
                     </>}
-                    {booking.status === 'confirmed' && Date.parse(booking.end_at) >= Date.now() && <>
+                    {booking.status === 'confirmed' && Date.parse(booking.end_at) >= clockNow && <>
                       <button onClick={() => { setEditing(booking); setRescheduleValue(dateTimeInput(booking.start_at, data?.settings?.timezone || 'Asia/Kolkata')); }}>Reschedule</button>
                       <button className="danger" onClick={() => void cancelBooking(booking)}>Cancel</button>
                     </>}
