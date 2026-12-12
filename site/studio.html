@@ -3388,7 +3388,7 @@ class Component extends DCLogic {
     if (!this._root) return;
     const blocks = Array.from(this._root.querySelectorAll(':scope > header, :scope > section, :scope > footer')).filter((b) => b.id !== 'process' && b.id !== 'vs' && b.id !== 'why-creatorx');
     if (!this._awIO) { const aw = this._root.querySelector('#awards'); if (aw) { this._awIO = new IntersectionObserver((en) => { en.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('cxin'); this._awIO.unobserve(x.target); } }); }, { threshold: 0 }); this._awIO.observe(aw); } }
-    if (!this._cxfLoaded) { const go = () => { if (document.getElementById('cxf-scene')) { this._cxfLoaded = true; this.loadScript('assets/case-file.js?v=20261212-active-sheet-4'); } else setTimeout(go, 150); }; go(); }
+    if (!this._cxfLoaded) { const go = () => { if (document.getElementById('cxf-scene')) { this._cxfLoaded = true; this.loadScript('assets/case-file.js?v=20261212-page-emerge-5'); } else setTimeout(go, 150); }; go(); }
     if (this._root.querySelector('#vs')) this.setupHScroll();
     if (this._compact) {
       const sections = this._root.querySelectorAll(':scope > section, :scope > header, :scope > footer');
