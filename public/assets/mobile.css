@@ -650,3 +650,102 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-to
     transform: none !important;
   }
 }
+
+
+/* CreatorX mobile case-file alignment and closed-stack cleanup */
+@media (max-width: 600px) {
+  /* Use identical left/right tracks for the front cover and comparison files. */
+  #top #why-creatorx .cxf-cover {
+    margin-inline: calc(var(--cxf-inset) + clamp(12px, 4vw, 20px)) !important;
+    padding: 20px 16px 22px !important;
+  }
+  #top #why-creatorx .cxf-files {
+    left: calc(var(--cxf-inset) + clamp(12px, 4vw, 20px)) !important;
+    right: calc(var(--cxf-inset) + clamp(12px, 4vw, 20px)) !important;
+  }
+
+  /* Keep the cover heading, intro and compare control on one clean axis. */
+  #top #why-creatorx .cxf-meta {
+    gap: 8px;
+    padding-bottom: 11px;
+    font-size: 9px;
+    letter-spacing: .1em;
+  }
+  #top #why-creatorx .cxf-head {
+    gap: 20px;
+    margin-top: 26px;
+  }
+  #top #why-creatorx .cxf-them {
+    font-size: clamp(3.8rem, 14vw, 4.35rem);
+  }
+  #top #why-creatorx .cxf-us {
+    font-size: clamp(4.5rem, 16vw, 4.95rem);
+  }
+  #top #why-creatorx .cxf-line2 {
+    padding-left: 1rem;
+  }
+  #top #why-creatorx .cxf-aside {
+    gap: 15px;
+    justify-items: start;
+  }
+  #top #why-creatorx .cxf-lede {
+    max-width: 38ch;
+    font-size: 15.5px;
+    line-height: 1.45;
+  }
+  #top #why-creatorx .cxf-compare {
+    gap: 14px;
+    padding-left: 17px;
+  }
+
+  /* Give each comparison sheet a consistent content grid and breathing room. */
+  #top #why-creatorx .cxf-file {
+    padding: 20px 16px 18px !important;
+  }
+  #top #why-creatorx .cxf-file-meta {
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 12px;
+  }
+  #top #why-creatorx .cxf-file-id {
+    gap: 9px;
+  }
+  #top #why-creatorx .cxf-file-num {
+    font-size: clamp(2.35rem, 9vw, 2.8rem);
+  }
+  #top #why-creatorx .cxf-file-of {
+    font-size: 9px;
+    letter-spacing: .1em;
+  }
+  #top #why-creatorx .cxf-file-grid {
+    gap: 12px;
+    margin-top: 16px;
+  }
+  #top #why-creatorx .cxf-col {
+    padding: 16px 14px;
+    gap: 10px;
+  }
+  #top #why-creatorx .cxf-col-big {
+    font-size: clamp(1.35rem, 5.8vw, 1.7rem);
+    line-height: 1.04;
+  }
+  #top #why-creatorx .cxf-col-text {
+    font-size: 14px;
+    line-height: 1.48;
+  }
+  #top #why-creatorx .cxf-us-viz {
+    margin-top: 10px;
+    padding: 10px;
+  }
+  #top #why-creatorx .cxf-evidence {
+    margin-top: 16px;
+  }
+  #top #why-creatorx .cxf-stamp {
+    display: none;
+  }
+  #top #why-creatorx .cxf-file-foot {
+    margin-top: 16px;
+    font-size: 9px;
+    letter-spacing: .1em;
+  }
+}
