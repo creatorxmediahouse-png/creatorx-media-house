@@ -544,9 +544,9 @@
   nav a.cxnav:hover .cxni{width:15px;opacity:1;margin-right:8px;}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="assets/case-file.css?v=20261212-mobile-scroll-1">
+<link rel="stylesheet" href="assets/case-file.css?v=20261212-casefile-align-2">
 
-<link rel="stylesheet" href="/assets/mobile.css">
+<link rel="stylesheet" href="/assets/mobile.css?v=20261212-casefile-align-2">
 </helmet>
 <div id="top" style="position:relative;min-height:100vh;font-family:'Hanken Grotesk',system-ui,sans-serif;color:#fff;background:#0D0D0D;overflow-x:clip;">
   <div data-studio-outlet="loader" style="display:contents"><!--studio:loader--><sc-if value="{{ ldShow }}" hint-placeholder-val="{{ true }}">
@@ -3388,7 +3388,7 @@ class Component extends DCLogic {
     if (!this._root) return;
     const blocks = Array.from(this._root.querySelectorAll(':scope > header, :scope > section, :scope > footer')).filter((b) => b.id !== 'process' && b.id !== 'vs' && b.id !== 'why-creatorx');
     if (!this._awIO) { const aw = this._root.querySelector('#awards'); if (aw) { this._awIO = new IntersectionObserver((en) => { en.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('cxin'); this._awIO.unobserve(x.target); } }); }, { threshold: 0 }); this._awIO.observe(aw); } }
-    if (!this._cxfLoaded) { const go = () => { if (document.getElementById('cxf-scene')) { this._cxfLoaded = true; this.loadScript('assets/case-file.js?v=20261212-mobile-scroll-1'); } else setTimeout(go, 150); }; go(); }
+    if (!this._cxfLoaded) { const go = () => { if (document.getElementById('cxf-scene')) { this._cxfLoaded = true; this.loadScript('assets/case-file.js?v=20261212-casefile-align-2'); } else setTimeout(go, 150); }; go(); }
     if (this._root.querySelector('#vs')) this.setupHScroll();
     if (this._compact) {
       const sections = this._root.querySelectorAll(':scope > section, :scope > header, :scope > footer');
