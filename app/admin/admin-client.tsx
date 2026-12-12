@@ -5,6 +5,7 @@ import Link from 'next/link';
 
 type Booking = {
   id: string; reference: string; start_at: string; end_at: string; status: string;
+  created_at?: string;
   full_name: string; email: string; phone?: string | null; company?: string | null;
   purpose?: string | null; timezone: string; zoom_join_url?: string | null;
   zoom_status?: string; calendar_status?: string;
@@ -387,6 +388,7 @@ export default function AdminClient() {
                     <div className="cx-admin-person"><strong>{booking.full_name}</strong><span className={'cx-admin-status ' + (booking.status === 'confirmed' && Date.parse(booking.end_at) < clockNow ? 'completed' : booking.status)}>{booking.status === 'confirmed' && Date.parse(booking.end_at) < clockNow ? 'Completed' : booking.status === 'pending' ? 'Pending confirmation' : booking.status}</span><span className="cx-admin-call-category">{(booking.call_category || 'discovery') === 'brief_discussion' ? 'Brief discussion call' : 'Discovery call'}</span></div>
                     <a href={'mailto:' + booking.email}>{booking.email}</a>
                     <div className="cx-admin-booking-meta">{dateTime(booking.start_at, booking.timezone)} · {Math.round((Date.parse(booking.end_at) - Date.parse(booking.start_at)) / 60000)} min · {booking.timezone}</div>
+                    {booking.created_at && <div className="cx-admin-detail-line">Request received {dateTime(booking.created_at, booking.timezone)}</div>}
                     <div className="cx-admin-detail-line">{[booking.phone, booking.company, (booking.purpose || '').replace(/^\[Meeting type: (?:phone|zoom)\]\s*/i, '')].filter(Boolean).join(' · ') || 'No additional details'}</div>
                     <div className="cx-admin-integration-line">Mode: {/^\[Meeting type: phone\]/i.test(booking.purpose || '') ? 'Phone call' : 'Zoom video meeting'} · Zoom: {booking.zoom_status || 'pending'} · Calendar: {booking.calendar_status || 'pending'}</div>
                   </div>
