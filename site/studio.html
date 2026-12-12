@@ -2418,7 +2418,7 @@
           </div>
           <div id="booking-call" tabindex="-1" class="cxnumc" style="scroll-margin-top:clamp(80px,8vh,120px);flex:1;position:relative;overflow:hidden;border-radius:26px;padding:24px;background:radial-gradient(120% 80% at 100% 0%,rgba(255,255,255,0.2),transparent 55%),#F25623;border:1px solid transparent;box-shadow:0 40px 80px -40px rgba(242,86,35,0.7);display:flex;flex-direction:column;gap:16px;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
-              <div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:10.5px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(22,11,3,0.7);">Book a Discovery Call</div><div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:26px;letter-spacing:-0.025em;color:#160b03;margin-top:6px;">30 min · Phone call or Zoom · Free</div></div>
+              <div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:10.5px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(22,11,3,0.7);">{{ bkCallHeading }}</div><div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:26px;letter-spacing:-0.025em;color:#160b03;margin-top:6px;">30 min · Phone call or Zoom · Free</div></div>
               <span style="display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:#160b03;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:11px;color:#F5F4F2;white-space:nowrap;"><span style="width:6px;height:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;"></span>{{ bkFree }}</span>
             </div>
             <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;"><sc-for list="{{ bkSteps }}" as="st" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:6px;"><span style="height:3px;border-radius:999px;background:{{ st.bar }};"></span><span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:10.5px;letter-spacing:0.08em;color:{{ st.fg }};">{{ st.t }}</span></div></sc-for></div>
@@ -3924,6 +3924,7 @@ class Component extends DCLogic {
         let local = ''; try { local = 'your time zone: ' + Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
         const freeCount = days.reduce((n, d) => n + (this.bkSlots(this.bkKey(d)).length ? 1 : 0), 0);
         return {
+          bkCallHeading: st.bkCallCategory === 'brief_discussion' ? 'Book a Project Discussion Call' : 'Book a Discovery Call',
           bkFree: st.bkUnavailable ? 'Availability unavailable — email us' : (!st.bkAvail ? 'Checking availability…' : freeCount + ' of 15 days open'),
           bkPhoneMode: st.bkType === 'phone',
           bkZoomSelected: st.bkType === 'zoom',
@@ -4121,30 +4122,33 @@ class Component extends DCLogic {
             ].filter(Boolean).join('\n').slice(0, 1750);
             this.releaseBookingHold();
             this.setState({
+              sent: false,
               bkStep: 1, bkDay: -1, bkTime: -1, bkName: (st.fName || '').trim(),
               bkEmail: (st.fEmail || '').trim(), bkPhone: '', bkType: 'zoom',
               bkNote: bookingContext, bkErr: '', bkBookedType: 'zoom', bkBookedPhone: '', bkJoinUrl: '',
               bkBookedSummary: '', bkHeldDate: '', bkHeldTime: '', bkHeldSummary: '', bkHoldId: '', bkHoldRemaining: 0,
               bkCallCategory: 'brief_discussion', bkBriefReference: st.ref || '', bkBookedRef: '',
               bkHoldId: '', bkHoldBusy: false, bkHoldRemaining: 0,
+            }, () => {
+              // Hide the success overlay first, then move to the booking panel after React commits.
+              requestAnimationFrame(() => requestAnimationFrame(() => {
+                const target = document.getElementById('booking-call');
+                if (!target) {
+                  window.location.assign('/#booking-call');
+                  return;
+                }
+                if (window.history && window.history.replaceState) {
+                  window.history.replaceState(null, '', '/#booking-call');
+                }
+                target.scrollIntoView({
+                  behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                  block: 'start',
+                });
+                this.bkLoad();
+                this.restoreBookingHold();
+                target.focus({ preventScroll: true });
+              }));
             });
-            requestAnimationFrame(() => requestAnimationFrame(() => {
-              const target = document.getElementById('booking-call');
-              if (!target) {
-                window.location.assign('/#booking-call');
-                return;
-              }
-              if (window.history && window.history.replaceState) {
-                window.history.replaceState(null, '', '#booking-call');
-              }
-              target.scrollIntoView({
-                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-                block: 'center',
-              });
-              this.bkLoad();
-              this.restoreBookingHold();
-              target.focus({ preventScroll: true });
-            }));
           },
         };
       })(),
