@@ -7,6 +7,11 @@ const publicOperations = new Set(["get_booking_availability"]);
 const privilegedOperations = new Set([
   "consume_booking_rate_limit",
   "create_booking",
+  "create_booking_hold",
+  "get_booking_hold",
+  "release_booking_hold",
+  "expire_booking_slot_holds",
+  "submit_booking_from_hold",
   "create_booking_request",
   "set_booking_integrations",
   "admin_list_bookings",
