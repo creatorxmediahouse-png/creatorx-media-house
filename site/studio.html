@@ -2685,6 +2685,7 @@ class Component extends DCLogic {
         this.clearBookingHoldTimer();
         this.setState({
           bkHoldId: '', bkHoldBusy: false, bkHoldRemaining: 0, bkTime: -1, bkStep: 2,
+          bkHeldDate: '', bkHeldTime: '', bkHeldSummary: '',
           bkErr: 'Your 15-minute slot reservation has expired. Please choose a time again.',
         });
         this._bkLoaded = false;
@@ -3991,8 +3992,8 @@ class Component extends DCLogic {
             this.releaseBookingHold();
             this.setState({
               bkStep: 1, bkDay: -1, bkTime: -1, bkNote: '', bkCallCategory: 'discovery',
-              bkBriefReference: '', bkBookedRef: '', bkBookedSummary: '', bkHeldDate: '',
-              bkHeldTime: '', bkHeldSummary: '',
+              bkBriefReference: '', bkBookedRef: '', bkBookedSummary: '', bkBookedStatus: 'pending',
+              bkHeldDate: '', bkHeldTime: '', bkHeldSummary: '',
             });
             this._bkLoaded = false;
             this.refreshBookingAvailability();
@@ -4028,7 +4029,7 @@ class Component extends DCLogic {
                 this.setState({ bkBusy: false, bkErr: j.error || 'That slot could not be submitted — please choose another.' });
                 if (r.status === 409) {
                   this.clearBookingHoldTimer();
-                  this.setState({ bkHoldId: '', bkHoldRemaining: 0, bkTime: -1, bkStep: 2 });
+                  this.setState({ bkHoldId: '', bkHoldRemaining: 0, bkTime: -1, bkStep: 2, bkHeldDate: '', bkHeldTime: '', bkHeldSummary: '' });
                   this._bkLoaded = false; this.bkLoad();
                 }
                 return;
@@ -4134,6 +4135,7 @@ class Component extends DCLogic {
                 block: 'center',
               });
               this.bkLoad();
+              this.restoreBookingHold();
               target.focus({ preventScroll: true });
             }));
           },
