@@ -34,8 +34,12 @@ export async function POST(req: Request) {
     !name || name.length > 120 || !validEmail(email) || phone.length > 40
     || (meetingType === 'phone' && !phone) || company.length > 160 || note.length > 1900
     || !UUID.test(holdId)
-    || (callCategory === 'brief_discussion' && (!briefReference || !UUID.test(briefReference)))
-    || (callCategory === 'discovery' && briefReference !== null)
+    || (callCategory === 'brief_discussion' && (
+      meetingType !== 'phone' || !briefReference || !UUID.test(briefReference)
+    ))
+    || (callCategory === 'discovery' && (
+      meetingType !== 'zoom' || briefReference !== null
+    ))
   ) return failure('Please check your details and choose a reserved time.', 400);
 
   try {
