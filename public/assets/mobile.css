@@ -490,3 +490,185 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-to
   #top #pricing div:has(> .cxctabtn) h3 { font-size: 41.16px !important; }
   #top #pricing .cxctabtn { white-space: nowrap; }
 }
+
+
+/* ===== Mobile work case files: image first, details on intentional tap ===== */
+@media (max-width: 860px), (pointer: coarse) {
+  #top #work .cxwork-card {
+    isolation: isolate !important;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: min-height .55s cubic-bezier(.22,.61,.36,1), border-radius .35s ease;
+  }
+
+  /* Keep the actual project photography visible while each case is closed. */
+  #top #work .cxwork-card:not(.cx-details-open) .cxwork-backdrop {
+    background: linear-gradient(
+      180deg,
+      rgba(14,13,12,.06) 0%,
+      rgba(14,13,12,.08) 52%,
+      rgba(14,13,12,.30) 100%
+    ) !important;
+  }
+
+  #top #work .cxwork-category {
+    top: 16px !important;
+    right: 16px !important;
+    z-index: 5 !important;
+    max-width: calc(100% - 32px);
+    padding: 8px 11px;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 999px;
+    background: rgba(10,10,11,.55);
+    color: rgba(255,255,255,.88) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    font-size: 9px !important;
+    letter-spacing: .12em !important;
+    white-space: nowrap;
+  }
+
+  /* The cinematic copy panel is intentionally hidden until the card is opened. */
+  #top #work .cxwork-copy {
+    position: absolute !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 58px !important;
+    z-index: 4 !important;
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box;
+    padding: 30px 22px 14px !important;
+    border-radius: 0 0 24px 24px;
+    background: linear-gradient(
+      180deg,
+      rgba(10,9,8,0) 0%,
+      rgba(10,9,8,.68) 24%,
+      rgba(10,9,8,.94) 100%
+    );
+    opacity: 0;
+    visibility: hidden;
+    transform: translate3d(0,24px,0);
+    transform-origin: bottom;
+    transition:
+      opacity .38s ease,
+      transform .58s cubic-bezier(.22,.61,.36,1),
+      visibility .38s ease;
+    pointer-events: none !important;
+  }
+
+  #top #work .cxwork-card.cx-details-open .cxwork-copy {
+    opacity: 1;
+    visibility: visible;
+    transform: translate3d(0,0,0);
+  }
+
+  #top #work .cxwork-copy > * {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  #top #work .cxwork-card.cx-details-open .cxwork-copy > * {
+    animation: cxWorkDetailIn .48s cubic-bezier(.22,.61,.36,1) both;
+  }
+  #top #work .cxwork-card.cx-details-open .cxwork-copy > *:nth-child(1) { animation-delay: .08s; }
+  #top #work .cxwork-card.cx-details-open .cxwork-copy > *:nth-child(2) { animation-delay: .15s; }
+  #top #work .cxwork-card.cx-details-open .cxwork-copy > *:nth-child(3) { animation-delay: .22s; }
+  #top #work .cxwork-card.cx-details-open .cxwork-copy > *:nth-child(4) { animation-delay: .29s; }
+
+  @keyframes cxWorkDetailIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  #top #work .cxwork-card.cx-details-open {
+    aspect-ratio: auto !important;
+    min-height: 480px !important;
+    border-radius: 22px !important;
+  }
+  #top #work .cxwork-card.cx-details-open .cxwork-backdrop {
+    background: linear-gradient(
+      180deg,
+      rgba(14,13,12,.08) 0%,
+      rgba(14,13,12,.18) 34%,
+      rgba(10,9,8,.94) 100%
+    ) !important;
+  }
+
+  #top #work .cxwork-toggle {
+    position: absolute;
+    left: 20px;
+    bottom: 16px;
+    z-index: 8;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 46px;
+    padding: 7px 9px 7px 16px;
+    border: 1px solid rgba(255,255,255,.26);
+    border-radius: 999px;
+    background: rgba(12,11,10,.76);
+    color: #F5F4F2;
+    box-shadow: 0 12px 28px -12px rgba(0,0,0,.85);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    font: 700 10px/1 'Space Grotesk',sans-serif;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background .25s ease, border-color .25s ease, transform .25s ease;
+  }
+  #top #work .cxwork-toggle svg {
+    width: 30px;
+    height: 30px;
+    padding: 7px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: #F25623;
+    color: #141210;
+    transition: transform .35s cubic-bezier(.22,.61,.36,1);
+  }
+  #top #work .cxwork-toggle:active { transform: scale(.97); }
+  #top #work .cxwork-card.cx-details-open .cxwork-toggle {
+    background: rgba(242,86,35,.16);
+    border-color: rgba(242,86,35,.68);
+  }
+  #top #work .cxwork-card.cx-details-open .cxwork-toggle svg {
+    transform: rotate(135deg);
+  }
+
+  #top #work .cxwork-card:not(.cx-details-open) .cxwork-backdrop,
+  #top #work .cxwork-card:not(.cx-details-open) .cxwork-card img {
+    animation-play-state: paused !important;
+  }
+  #top #work .cxwork-card.cx-details-open img {
+    animation-play-state: running !important;
+  }
+}
+
+@media (max-width: 560px) {
+  #top #work .cxwork-card.cx-details-open {
+    min-height: 500px !important;
+  }
+  #top #work .cxwork-copy h3 {
+    font-size: clamp(23px, 6.2vw, 30px) !important;
+    line-height: 1.04 !important;
+  }
+  #top #work .cxwork-copy p {
+    font-size: 14px !important;
+    line-height: 1.58 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #top #work .cxwork-copy,
+  #top #work .cxwork-toggle,
+  #top #work .cxwork-toggle svg {
+    transition-duration: .01ms !important;
+  }
+  #top #work .cxwork-card.cx-details-open .cxwork-copy > * {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
