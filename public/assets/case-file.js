@@ -77,12 +77,16 @@
     var peek = narrow ? 34 : 54;
     var peekRoom = peek * 3 + 14;
     var overlap = 26;
+    var coverHeight = E.cover.offsetHeight;
     var foldOpen = peekRoom + fileH - overlap - tabRoom;
+    // Tuck the complete paper stack behind the closed front cover. The
+    // previous positive offset placed the last sheet directly below it.
+    var hiddenStart = Math.min(0, tabRoom + coverHeight - fileH - peekRoom - 14);
     var coverShow = Math.min(H - tabRoom, narrow ? 250 : 320);
     var sC = Math.min(1, (V - bar - 2 * m) / H);
     var yC = Math.max(m, (V - bar - H * sC) / 2);
     var sO = Math.min(sC, (V - bar - m) / (foldOpen + tabRoom + coverShow));
-    G = { peek: peek, peekRoom: peekRoom, tabRoom: tabRoom, foldOpen: foldOpen, sC: sC, sO: sO, yC: NAV + yC, yO: NAV + m * 0.5 };
+    G = { peek: peek, peekRoom: peekRoom, tabRoom: tabRoom, foldOpen: foldOpen, hiddenStart: hiddenStart, sC: sC, sO: sO, yC: NAV + yC, yO: NAV + m * 0.5 };
     E.filesBox.style.top = peekRoom + 'px';
   }
 
@@ -112,7 +116,9 @@
     // When the folder is closed, every sheet must sit fully behind the
     // cover. Include the cover's full height, not just its top edge, so no
     // lower card can peek out beneath the paper during the closed state.
-    var start = Math.max(0, G.tabRoom + fold + E.cover.offsetHeight - G.peekRoom + 14);
+    // Start tucked behind the cover; each file slides into its visible
+    // position as its own scroll segment progresses.
+    var start = G.hiddenStart;
     var closing = ease(seg(p, CLOSE));
     // Reverse the four reveal states while the cover closes. This prevents
     // the final comparison card from remaining exposed under the closed cover.
@@ -123,7 +129,7 @@
       for (var j = i + 1; j < e.length; j++) depth += e[j];
       var ty = (1 - e[i]) * start - depth * G.peek;
       var sc = 1 - depth * 0.035;
-      var rot = TILT[i] + (1 - e[i]) * 2.5;
+      var rot = window.innerWidth < 600 ? 0 : TILT[i] + (1 - e[i]) * 2.5;
       f.style.transform = 'translateY(' + ty.toFixed(1) + 'px) scale(' + sc.toFixed(4) + ') rotate(' + rot.toFixed(2) + 'deg)';
       f.style.setProperty('--shade', Math.min(depth * .12, .36).toFixed(3));
       f.style.visibility = e[i] > .001 ? 'visible' : 'hidden';
