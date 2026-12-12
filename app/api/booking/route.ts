@@ -18,6 +18,8 @@ export async function POST(req: Request) {
   const company = typeof data.company === 'string' ? data.company.trim() : '';
   const purpose = typeof data.purpose === 'string' ? data.purpose.trim() : '';
   const note = typeof data.note === 'string' ? data.note.trim() : '';
+  const meetingType: 'phone' | 'zoom' = data.meetingType === 'phone' ? 'phone' : 'zoom';
+  const bookingPurpose = ('[Meeting type: ' + meetingType + ']\n' + (purpose || note)).slice(0, 2000);
   const timezone = typeof data.timeZone === 'string' ? data.timeZone : 'Asia/Kolkata';
   let startAt = typeof data.startAt === 'string' ? data.startAt : '';
 
@@ -28,7 +30,7 @@ export async function POST(req: Request) {
 
   if (
     !name || name.length > 120 || !validEmail(email) || phone.length > 40
-    || company.length > 160 || purpose.length > 2000 || note.length > 2000
+    || (meetingType === 'phone' && !phone) || company.length > 160 || purpose.length > 2000 || note.length > 2000
     || !validTimezone(timezone) || !startAt || !Number.isFinite(Date.parse(startAt))
   ) return failure('Please check your details and choose a valid available time.', 400);
 
@@ -48,7 +50,7 @@ export async function POST(req: Request) {
     const idempotencyKey = (req.headers.get('Idempotency-Key') || data.idempotencyKey || crypto.randomUUID()).slice(0, 120);
     const booking = await bookingRpc<Record<string, unknown>>('create_booking', {
       p_start_at: start.toISOString(), p_timezone: timezone, p_full_name: name, p_email: email,
-      p_phone: phone || null, p_company: company || null, p_purpose: purpose || note || null,
+      p_phone: phone || null, p_company: company || null, p_purpose: bookingPurpose,
       p_idempotency_key: idempotencyKey, p_admin_email: process.env.CONTACT_NOTIFICATION_EMAIL || null,
     });
 
@@ -58,21 +60,23 @@ export async function POST(req: Request) {
     }
 
     const duration = Number(booking.duration_minutes || 30);
-    let zoomStatus: 'created' | 'not_configured' | 'failed' = 'not_configured';
+    let zoomStatus: 'created' | 'not_configured' | 'not_required' | 'failed' = meetingType === 'phone' ? 'not_required' : 'not_configured';
     let calendarStatus: 'created' | 'not_configured' | 'failed' = 'not_configured';
     let zoom: Awaited<ReturnType<typeof createZoomMeeting>> = null;
     let calendar: Awaited<ReturnType<typeof createGoogleEvent>> = null;
     const integrationErrors: string[] = [];
 
-    try {
-      zoom = await createZoomMeeting({ startAt: start.toISOString(), duration, name, email });
-      zoomStatus = zoom ? 'created' : 'not_configured';
-    } catch { zoomStatus = 'failed'; integrationErrors.push('Zoom meeting creation failed'); }
+    if (meetingType === 'zoom') {
+      try {
+        zoom = await createZoomMeeting({ startAt: start.toISOString(), duration, name, email });
+        zoomStatus = zoom ? 'created' : 'not_configured';
+      } catch { zoomStatus = 'failed'; integrationErrors.push('Zoom meeting creation failed'); }
+    }
 
     try {
       calendar = await createGoogleEvent({
         startAt: start.toISOString(), endAt: new Date(start.getTime() + duration * 60_000).toISOString(),
-        timezone, name, email, phone, company, purpose,
+        timezone, name, email, phone, company, purpose: bookingPurpose, meetingType,
       });
       calendarStatus = calendar ? 'created' : 'not_configured';
     } catch { calendarStatus = 'failed'; integrationErrors.push('Google Calendar event creation failed'); }
@@ -87,7 +91,7 @@ export async function POST(req: Request) {
     const emailQueue = await processBookingNotifications(8).catch(() => ({ configured: false, processed: 0, sent: 0, failed: 0 }));
     return Response.json({
       ok: true, ref: reference, startAt: start.toISOString(), durationMinutes: duration,
-      zoomStatus, zoomJoinUrl: zoom?.joinUrl || null, calendarStatus,
+      meetingType, zoomStatus, zoomJoinUrl: zoom?.joinUrl || null, calendarStatus,
       notificationProviderConfigured: emailQueue.configured,
       message: 'Your meeting time has been reserved.',
     }, { headers: { 'Cache-Control': 'no-store' } });
