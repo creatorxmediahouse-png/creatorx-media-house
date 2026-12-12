@@ -1,9 +1,14 @@
 import { failure } from '../../../../lib/studio';
 import { bookingRpc, errorMessage, isAdminRequest, localTimeToIso } from '../../../../lib/booking-server';
-import { bookingMeetingType, createGoogleEvent, createZoomMeeting, deleteGoogleEvent, deleteZoomMeeting, updateGoogleEvent, updateZoomMeeting } from '../../../../lib/booking-integrations';
+import {
+  bookingMeetingType, createGoogleEvent, createZoomMeeting, deleteGoogleEvent, deleteZoomMeeting,
+  updateGoogleEvent, updateZoomMeeting,
+} from '../../../../lib/booking-integrations';
 import { processBookingNotifications } from '../../../../lib/booking-notifications';
 
 export const runtime = 'nodejs';
+
+const ACTIONS = ['confirm', 'reject', 'cancel', 'reschedule'] as const;
 
 export async function GET(req: Request) {
   if (!isAdminRequest(req)) return failure('Sign in to manage bookings.', 401);
@@ -25,11 +30,15 @@ export async function GET(req: Request) {
 export async function PATCH(req: Request) {
   if (!isAdminRequest(req)) return failure('Sign in to manage bookings.', 401);
   const data = await req.json().catch(() => null);
-  if (!data || typeof data.reference !== 'string' || !['cancel', 'reschedule'].includes(data.action)) return failure('Check the booking update.', 400);
+  if (!data || typeof data.reference !== 'string' || !ACTIONS.includes(data.action)) {
+    return failure('Check the booking update.', 400);
+  }
+
   try {
     const settings = await bookingRpc<Record<string, any>>('admin_get_availability_settings');
     const timezone = String(settings.timezone || 'Asia/Kolkata');
     let startAt: string | null = null;
+
     if (data.action === 'reschedule') {
       if (typeof data.startLocal !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(data.startLocal)) {
         return failure('Choose a valid new meeting time.', 400);
@@ -37,66 +46,128 @@ export async function PATCH(req: Request) {
       try { startAt = localTimeToIso(data.startLocal.slice(0, 10), data.startLocal.slice(11, 16), timezone); }
       catch { return failure('Choose a valid new meeting time.', 400); }
     }
+
     const booking = await bookingRpc<Record<string, any>>('admin_update_booking', {
-      p_reference: data.reference, p_action: data.action,
+      p_reference: data.reference,
+      p_action: data.action,
       p_start_at: startAt,
-      p_timezone: timezone, p_admin_email: process.env.CONTACT_NOTIFICATION_EMAIL || null,
+      p_timezone: timezone,
+      p_admin_email: process.env.CONTACT_NOTIFICATION_EMAIL || null,
     });
+
     const duration = Math.max(5, Math.round((Date.parse(booking.end_at) - Date.parse(booking.start_at)) / 60000));
     const meetingType = bookingMeetingType(booking.purpose);
     const phoneCall = meetingType === 'phone';
     let zoomStatus = phoneCall ? 'not_required' : (booking.zoom_status || 'not_configured');
     let calendarStatus = booking.calendar_status || 'not_configured';
+    let zoomMeetingId: string | null = booking.zoom_meeting_id || null;
+    let zoomJoinUrl: string | null = booking.zoom_join_url || null;
+    let zoomStartUrl: string | null = null;
+    let calendarEventId: string | null = booking.calendar_event_id || null;
     const integrationErrors: string[] = [];
 
-    if (data.action === 'cancel') {
-      try { if (booking.zoom_meeting_id) await deleteZoomMeeting(String(booking.zoom_meeting_id)); } catch { integrationErrors.push('Zoom cancellation failed'); }
-      try { if (booking.calendar_event_id) await deleteGoogleEvent(String(booking.calendar_event_id)); } catch { integrationErrors.push('Calendar cancellation failed'); }
-      zoomStatus = phoneCall ? 'not_required' : (booking.zoom_meeting_id ? 'cancelled' : 'not_configured');
-      calendarStatus = booking.calendar_event_id ? 'cancelled' : 'not_configured';
-    } else {
+    const shouldActivateIntegrations = data.action === 'confirm'
+      || (data.action === 'reschedule' && booking.status === 'confirmed');
+    const shouldCancelIntegrations = data.action === 'cancel';
+
+    if (shouldActivateIntegrations) {
       if (phoneCall) {
         zoomStatus = 'not_required';
+        zoomMeetingId = null;
+        zoomJoinUrl = null;
       } else {
         try {
-          if (booking.zoom_meeting_id) await updateZoomMeeting(String(booking.zoom_meeting_id), { startAt: new Date(booking.start_at).toISOString(), duration });
-          else {
-            const created = await createZoomMeeting({ startAt: new Date(booking.start_at).toISOString(), duration, name: String(booking.full_name), email: String(booking.email) });
-            if (created) { booking.zoom_meeting_id = created.id; booking.zoom_join_url = created.joinUrl; booking.zoom_start_url = created.startUrl; }
+          if (zoomMeetingId) {
+            await updateZoomMeeting(zoomMeetingId, {
+              startAt: new Date(booking.start_at).toISOString(),
+              duration,
+            });
+            zoomStatus = 'created';
+          } else {
+            const created = await createZoomMeeting({
+              startAt: new Date(booking.start_at).toISOString(),
+              duration,
+              name: String(booking.full_name),
+              email: String(booking.email),
+            });
+            if (created) {
+              zoomMeetingId = created.id;
+              zoomJoinUrl = created.joinUrl;
+              zoomStartUrl = created.startUrl;
+              zoomStatus = 'created';
+            } else {
+              zoomStatus = 'not_configured';
+            }
           }
-          zoomStatus = booking.zoom_meeting_id ? 'created' : 'not_configured';
-        } catch { zoomStatus = 'failed'; integrationErrors.push('Zoom rescheduling failed'); }
+        } catch {
+          zoomStatus = 'failed';
+          integrationErrors.push('Zoom meeting setup failed');
+        }
       }
 
       try {
-        if (booking.calendar_event_id) {
-          await updateGoogleEvent(String(booking.calendar_event_id), {
-            startAt: new Date(booking.start_at).toISOString(), endAt: new Date(booking.end_at).toISOString(), timezone,
+        if (calendarEventId) {
+          await updateGoogleEvent(calendarEventId, {
+            startAt: new Date(booking.start_at).toISOString(),
+            endAt: new Date(booking.end_at).toISOString(),
+            timezone,
           });
+          calendarStatus = 'created';
         } else {
           const created = await createGoogleEvent({
-            startAt: new Date(booking.start_at).toISOString(), endAt: new Date(booking.end_at).toISOString(),
-            timezone, name: String(booking.full_name), email: String(booking.email),
-            phone: booking.phone, company: booking.company, purpose: booking.purpose, meetingType,
+            startAt: new Date(booking.start_at).toISOString(),
+            endAt: new Date(booking.end_at).toISOString(),
+            timezone,
+            name: String(booking.full_name),
+            email: String(booking.email),
+            phone: booking.phone,
+            company: booking.company,
+            purpose: booking.purpose,
+            meetingType,
           });
-          if (created) booking.calendar_event_id = created.id;
+          if (created) {
+            calendarEventId = created.id;
+            calendarStatus = 'created';
+          } else {
+            calendarStatus = 'not_configured';
+          }
         }
-        calendarStatus = booking.calendar_event_id ? 'created' : 'not_configured';
-      } catch { calendarStatus = 'failed'; integrationErrors.push('Calendar rescheduling failed'); }
+      } catch {
+        calendarStatus = 'failed';
+        integrationErrors.push('Google Calendar event setup failed');
+      }
+    } else if (shouldCancelIntegrations) {
+      try { if (zoomMeetingId) await deleteZoomMeeting(zoomMeetingId); }
+      catch { integrationErrors.push('Zoom cancellation failed'); }
+      try { if (calendarEventId) await deleteGoogleEvent(calendarEventId); }
+      catch { integrationErrors.push('Calendar cancellation failed'); }
+      zoomStatus = phoneCall ? 'not_required' : (zoomMeetingId ? 'cancelled' : 'not_configured');
+      calendarStatus = calendarEventId ? 'cancelled' : 'not_configured';
+      zoomMeetingId = null;
+      zoomJoinUrl = null;
+      zoomStartUrl = null;
+      calendarEventId = null;
     }
 
-    await bookingRpc('set_booking_integrations', {
-      p_reference: data.reference,
-      p_zoom_meeting_id: data.action === 'reschedule' ? booking.zoom_meeting_id || null : null,
-      p_zoom_join_url: data.action === 'reschedule' ? booking.zoom_join_url || null : null,
-      p_zoom_start_url: data.action === 'reschedule' ? booking.zoom_start_url || null : null,
-      p_zoom_status: zoomStatus,
-      p_calendar_event_id: data.action === 'reschedule' ? booking.calendar_event_id || null : null,
-      p_calendar_status: calendarStatus,
-      p_integration_error: integrationErrors.join('; ') || null,
-    });
+    // A pending reschedule does not create external meetings before the admin confirms it.
+    if (shouldActivateIntegrations || shouldCancelIntegrations) {
+      await bookingRpc('set_booking_integrations', {
+        p_reference: data.reference,
+        p_zoom_meeting_id: zoomMeetingId,
+        p_zoom_join_url: zoomJoinUrl,
+        p_zoom_start_url: zoomStartUrl,
+        p_zoom_status: zoomStatus,
+        p_calendar_event_id: calendarEventId,
+        p_calendar_status: calendarStatus,
+        p_integration_error: integrationErrors.join('; ') || null,
+      });
+    }
+
     await processBookingNotifications(10).catch(() => null);
-    return Response.json({ ok: true, booking, zoomStatus, calendarStatus });
+    return Response.json({
+      ok: true, booking, zoomStatus, calendarStatus,
+      integrationErrors,
+    }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     return failure(errorMessage(error), (error as Error & { status?: number }).status || 400);
   }
