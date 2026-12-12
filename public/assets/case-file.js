@@ -15,8 +15,10 @@
     return Math.max(56, Math.min(96, nav.offsetHeight || 64));
   }
   var OPEN = [0.0, 0.12];
-  var ENTER = [[0.08, 0.27], [0.27, 0.46], [0.46, 0.65], [0.65, 0.84]];
-  var CLOSE = [0.88, 1.0];
+  var ENTER = [[0.08, 0.24], [0.24, 0.40], [0.40, 0.56], [0.56, 0.72]];
+  var CLOSE = [0.76, 1.0];
+  // Close in reverse order: file 04 first, then 03, 02 and 01.
+  var REVERSE = [[0.94, 1.0], [0.88, 0.94], [0.82, 0.88], [0.76, 0.82]];
   var TILT = [-0.5, 0.45, -0.35, 0.3];
   var G = {}, E = {};
 
@@ -73,20 +75,21 @@
     var bar = 24, m = 20;
     var tabRoom = parseFloat(getComputedStyle(E.rig).paddingTop) || 40;
     var H = E.rig.offsetHeight;
-    var fileH = E.filesBox.offsetHeight;
+    var fileHeights = E.files.map(function (f) { return f.offsetHeight; });
+    var fileH = Math.max.apply(null, fileHeights.concat([E.filesBox.offsetHeight]));
     var peek = narrow ? 34 : 54;
     var peekRoom = peek * 3 + 14;
     var overlap = 26;
-    var coverHeight = E.cover.offsetHeight;
+    // Keep the full-stack height for scale fitting only. The folder flap itself
+    // follows the bottom edge of the currently exposed sheet during playback.
     var foldOpen = peekRoom + fileH - overlap - tabRoom;
-    // Tuck the complete paper stack behind the closed front cover. The
-    // previous positive offset placed the last sheet directly below it.
-    var hiddenStart = Math.min(0, tabRoom + coverHeight - fileH - peekRoom - 14);
+    var hiddenStart = Math.min(0, tabRoom + E.cover.offsetHeight - fileH - peekRoom - 14);
+    var baseFold = Math.max(0, peekRoom - tabRoom - 10);
     var coverShow = Math.min(H - tabRoom, narrow ? 250 : 320);
     var sC = Math.min(1, (V - bar - 2 * m) / H);
     var yC = Math.max(m, (V - bar - H * sC) / 2);
     var sO = Math.min(sC, (V - bar - m) / (foldOpen + tabRoom + coverShow));
-    G = { peek: peek, peekRoom: peekRoom, tabRoom: tabRoom, foldOpen: foldOpen, hiddenStart: hiddenStart, sC: sC, sO: sO, yC: NAV + yC, yO: NAV + m * 0.5 };
+    G = { peek: peek, peekRoom: peekRoom, tabRoom: tabRoom, overlap: overlap, fileHeights: fileHeights, foldOpen: foldOpen, hiddenStart: hiddenStart, baseFold: baseFold, sC: sC, sO: sO, yC: NAV + yC, yO: NAV + m * 0.5 };
     E.filesBox.style.top = peekRoom + 'px';
   }
 
@@ -107,23 +110,14 @@
     var o = ease(seg(p, OPEN)) * (1 - ease(seg(p, CLOSE)));
     var s = lerp(G.sC, G.sO, o);
     var y = lerp(G.yC, G.yO, o);
-    var fold = G.foldOpen * o;
     E.rig.style.transform = 'translate(-50%, ' + y.toFixed(1) + 'px) scale(' + s.toFixed(4) + ')';
-    if (E.under) E.under.style.transform = 'translateY(' + fold.toFixed(1) + 'px)';
-    E.cover.style.transform = 'translateY(' + fold.toFixed(1) + 'px)';
 
     var e = ENTER.map(function (r) { return ease(seg(p, r)); });
-    // When the folder is closed, every sheet must sit fully behind the
-    // cover. Include the cover's full height, not just its top edge, so no
-    // lower card can peek out beneath the paper during the closed state.
-    // Start tucked behind the cover; each file slides into its visible
-    // position as its own scroll segment progresses.
+    // Retract sheets one at a time from the back of the stack.
+    e = e.map(function (value, i) { return value * (1 - ease(seg(p, REVERSE[i]))); });
     var start = G.hiddenStart;
-    var closing = ease(seg(p, CLOSE));
-    // Reverse the four reveal states while the cover closes. This prevents
-    // the final comparison card from remaining exposed under the closed cover.
-    e = e.map(function (value) { return value * (1 - closing); });
     var active = -1;
+    var exposedBottom = 0;
     E.files.forEach(function (f, i) {
       var depth = 0;
       for (var j = i + 1; j < e.length; j++) depth += e[j];
@@ -136,7 +130,19 @@
       f.style.zIndex = i + 1;
       f.inert = depth > .5 || e[i] < .5;
       if (e[i] > .5) active = i;
+      if (e[i] > .001) {
+        var bottom = G.peekRoom + ty + G.fileHeights[i] * sc;
+        exposedBottom = Math.max(exposedBottom, bottom);
+      }
     });
+
+    // Align the folder cover to the bottom edge of the sheets currently on
+    // screen. This avoids a giant gap when the active page is shorter than
+    // the tallest of the four case files.
+    var fold = Math.max(G.baseFold * o, exposedBottom > 0 ? exposedBottom - G.overlap - G.tabRoom : 0);
+    fold = Math.min(G.foldOpen, fold);
+    if (E.under) E.under.style.transform = 'translateY(' + fold.toFixed(1) + 'px)';
+    E.cover.style.transform = 'translateY(' + fold.toFixed(1) + 'px)';
     if (E.hint) E.hint.style.opacity = (1 - seg(p, [0, 0.05])).toFixed(3);
     if (E.railEl) E.railEl.style.opacity = o.toFixed(3);
     E.rail.forEach(function (li, i) { li.classList.toggle('is-on', i === active); });
