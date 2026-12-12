@@ -2418,7 +2418,7 @@
           </div>
           <div id="booking-call" tabindex="-1" class="cxnumc" style="scroll-margin-top:clamp(80px,8vh,120px);flex:1;position:relative;overflow:hidden;border-radius:26px;padding:24px;background:radial-gradient(120% 80% at 100% 0%,rgba(255,255,255,0.2),transparent 55%),#F25623;border:1px solid transparent;box-shadow:0 40px 80px -40px rgba(242,86,35,0.7);display:flex;flex-direction:column;gap:16px;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
-              <div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:10.5px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(22,11,3,0.7);">{{ bkCallHeading }}</div><div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:26px;letter-spacing:-0.025em;color:#160b03;margin-top:6px;">30 min · Phone call or Zoom · Free</div></div>
+              <div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:10.5px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(22,11,3,0.7);">{{ bkCallHeading }}</div><div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:26px;letter-spacing:-0.025em;color:#160b03;margin-top:6px;">{{ bkCallDetails }}</div></div>
               <span style="display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:#160b03;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:11px;color:#F5F4F2;white-space:nowrap;"><span style="width:6px;height:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;"></span>{{ bkFree }}</span>
             </div>
             <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;"><sc-for list="{{ bkSteps }}" as="st" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:6px;"><span style="height:3px;border-radius:999px;background:{{ st.bar }};"></span><span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:10.5px;letter-spacing:0.08em;color:{{ st.fg }};">{{ st.t }}</span></div></sc-for></div>
@@ -2441,16 +2441,18 @@
               <input value="{{ bkName }}" onChange="{{ bkOnName }}" placeholder="Your name" style="width:100%;padding:13px 16px;border-radius:14px;border:1px solid rgba(22,11,3,0.2);background:rgba(255,255,255,0.85);font-family:'Space Grotesk',sans-serif;font-size:15px;color:#160b03;outline:none;" aria-label="Your name" autocomplete="name" maxlength="120">
               <input type="email" value="{{ bkEmail }}" onChange="{{ bkOnEmail }}" placeholder="Your email address" style="width:100%;padding:13px 16px;border-radius:14px;border:1px solid rgba(22,11,3,0.2);background:rgba(255,255,255,0.85);font-family:'Space Grotesk',sans-serif;font-size:15px;color:#160b03;outline:none;" aria-label="Your email address" autocomplete="email" inputmode="email" maxlength="254">
               <div style="display:flex;flex-direction:column;gap:9px;padding:13px 14px;border-radius:14px;background:rgba(22,11,3,0.07);border:1px solid rgba(22,11,3,0.1);">
-                <span style="font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:rgba(22,11,3,0.65);">How would you like to connect?</span>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                  <button type="button" onClick="{{ bkPickZoom }}" aria-pressed="{{ bkZoomSelected }}" style="padding:11px 9px;border-radius:12px;border:1.5px solid {{ bkZoomBd }};background:{{ bkZoomBg }};color:{{ bkZoomFg }};font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:800;cursor:pointer;">Video meeting · Zoom</button>
-                  <button type="button" onClick="{{ bkPickPhone }}" aria-pressed="{{ bkPhoneSelected }}" style="padding:11px 9px;border-radius:12px;border:1.5px solid {{ bkPhoneBd }};background:{{ bkPhoneBg }};color:{{ bkPhoneFg }};font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:800;cursor:pointer;">Phone call</button>
-                </div>
-                <span style="font-family:'Space Grotesk',sans-serif;font-size:11px;line-height:1.5;color:rgba(22,11,3,0.65);">{{ bkMeetingHint }}</span>
+                <sc-if value="{{ bkIsDiscovery }}" hint-placeholder-val="{{ true }}">
+                  <span style="font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:rgba(22,11,3,0.65);">Discovery call · Zoom only</span>
+                  <strong style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:18px;color:#160b03;">30-minute free Zoom call</strong>
+                  <span style="font-family:'Space Grotesk',sans-serif;font-size:11px;line-height:1.5;color:rgba(22,11,3,0.65);">{{ bkMeetingHint }}</span>
+                </sc-if>
+                <sc-if value="{{ bkIsBriefDiscussion }}" hint-placeholder-val="{{ false }}">
+                  <span style="font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:rgba(22,11,3,0.65);">Project discussion · Phone call</span>
+                  <strong style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:18px;color:#160b03;">Schedule a phone call with CreatorX</strong>
+                  <span style="font-family:'Space Grotesk',sans-serif;font-size:11px;line-height:1.5;color:rgba(22,11,3,0.65);">{{ bkMeetingHint }}</span>
+                  <input type="tel" value="{{ bkPhone }}" onChange="{{ bkOnPhone }}" placeholder="Phone number we should call" style="width:100%;padding:13px 16px;border-radius:14px;border:1px solid rgba(22,11,3,0.2);background:rgba(255,255,255,0.85);font-family:'Space Grotesk',sans-serif;font-size:15px;color:#160b03;outline:none;" aria-label="Phone number we should call" autocomplete="tel" inputmode="tel" maxlength="40">
+                </sc-if>
               </div>
-              <sc-if value="{{ bkPhoneMode }}" hint-placeholder-val="{{ false }}">
-                <input type="tel" value="{{ bkPhone }}" onChange="{{ bkOnPhone }}" placeholder="Phone number we should call" style="width:100%;padding:13px 16px;border-radius:14px;border:1px solid rgba(22,11,3,0.2);background:rgba(255,255,255,0.85);font-family:'Space Grotesk',sans-serif;font-size:15px;color:#160b03;outline:none;" aria-label="Phone number we should call" autocomplete="tel" inputmode="tel" maxlength="40">
-              </sc-if>
               <textarea rows="2" value="{{ bkNote }}" onChange="{{ bkOnNote }}" placeholder="Anything we should know? (optional)" style="width:100%;padding:13px 16px;border-radius:14px;border:1px solid rgba(22,11,3,0.2);background:rgba(255,255,255,0.85);font-family:'Space Grotesk',sans-serif;font-size:15px;color:#160b03;outline:none;resize:vertical;" aria-label="Anything we should know? (optional)" maxlength="5000"></textarea>
               <button type="button" onClick="{{ bkConfirm }}" disabled="{{ bkConfirmDisabled }}" style="display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 22px;border-radius:999px;border:none;background:#160b03;color:#F5F4F2;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;cursor:{{ bkConfirmDisabled ? 'not-allowed' : 'pointer' }};opacity:{{ bkConfirmDisabled ? '0.55' : '1' }};">{{ bkBtn }}<span style="width:38px;height:38px;border-radius:50%;background:#F25623;color:#160b03;display:grid;place-items:center;">&rarr;</span></button>
               <sc-if value="{{ bkErr }}" hint-placeholder-val="{{ false }}"><div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;color:#160b03;">{{ bkErrText }}</div></sc-if>
@@ -3925,19 +3927,16 @@ class Component extends DCLogic {
         const freeCount = days.reduce((n, d) => n + (this.bkSlots(this.bkKey(d)).length ? 1 : 0), 0);
         return {
           bkCallHeading: st.bkCallCategory === 'brief_discussion' ? 'Book a Project Discussion Call' : 'Book a Discovery Call',
+          bkIsDiscovery: st.bkCallCategory !== 'brief_discussion',
+          bkIsBriefDiscussion: st.bkCallCategory === 'brief_discussion',
+          bkCallDetails: st.bkCallCategory === 'brief_discussion'
+            ? '30 min · Phone call'
+            : '30 min · Zoom · Free',
           bkFree: st.bkUnavailable ? 'Availability unavailable — email us' : (!st.bkAvail ? 'Checking availability…' : freeCount + ' of 15 days open'),
-          bkPhoneMode: st.bkType === 'phone',
-          bkZoomSelected: st.bkType === 'zoom',
-          bkPhoneSelected: st.bkType === 'phone',
-          bkZoomBg: st.bkType === 'zoom' ? '#160b03' : 'rgba(255,255,255,0.72)',
-          bkZoomBd: st.bkType === 'zoom' ? '#160b03' : 'rgba(22,11,3,0.18)',
-          bkZoomFg: st.bkType === 'zoom' ? '#F5F4F2' : '#160b03',
-          bkPhoneBg: st.bkType === 'phone' ? '#160b03' : 'rgba(255,255,255,0.72)',
-          bkPhoneBd: st.bkType === 'phone' ? '#160b03' : 'rgba(22,11,3,0.18)',
-          bkPhoneFg: st.bkType === 'phone' ? '#F5F4F2' : '#160b03',
-          bkMeetingHint: st.bkType === 'phone'
-            ? 'We will call the phone number you provide at the selected time.'
-            : 'Choose a time and we will arrange your video meeting. The Zoom link appears here when the website meeting connection is active.',
+          bkPhoneMode: st.bkCallCategory === 'brief_discussion',
+          bkMeetingHint: st.bkCallCategory === 'brief_discussion'
+            ? 'The CreatorX team will call the number you provide at your selected time.'
+            : 'A free 30-minute discovery conversation hosted on Zoom. No phone call option is used for discovery bookings.',
           bkBookedTypeLabel: st.bkBookedType === 'phone' ? 'Phone call' : 'Zoom video meeting',
           bkBookedStatusLabel: st.bkBookedStatus === 'confirmed' ? 'Confirmed' : 'Pending confirmation',
           bkBookedMessage: st.bkBookedStatus === 'confirmed'
@@ -4000,6 +3999,7 @@ class Component extends DCLogic {
             this.rotateBookingVisitorToken();
             this.setState({
               bkStep: 1, bkDay: -1, bkTime: -1, bkNote: '', bkCallCategory: 'discovery',
+              bkType: 'zoom', bkBookedType: 'zoom',
               bkBriefReference: '', bkBookedRef: '', bkBookedSummary: '', bkBookedStatus: 'pending',
               bkHeldDate: '', bkHeldTime: '', bkHeldSummary: '',
             });
@@ -4014,7 +4014,8 @@ class Component extends DCLogic {
               return;
             }
             if (!st.bkName.trim() || !emailOk) { this.setState({ bkErr: 'Add your name and a valid email for the booking.' }); return; }
-            if (st.bkType === 'phone' && !st.bkPhone.trim()) { this.setState({ bkErr: 'Add the phone number you want us to call.' }); return; }
+            const meetingType = st.bkCallCategory === 'brief_discussion' ? 'phone' : 'zoom';
+            if (meetingType === 'phone' && !st.bkPhone.trim()) { this.setState({ bkErr: 'Add the phone number you want us to call.' }); return; }
             if (st.bkCallCategory === 'brief_discussion' && !st.bkBriefReference) { this.setState({ bkErr: 'The original project brief could not be linked. Please reopen the brief booking option.' }); return; }
             if (st.bkBusy || st.bkHoldBusy) return;
             this.unlockSuccessAudio();
@@ -4026,7 +4027,7 @@ class Component extends DCLogic {
                 body: JSON.stringify({
                   holdId: st.bkHoldId, visitorToken: this.bookingVisitorToken(),
                   name: st.bkName, email: st.bkEmail, phone: st.bkPhone,
-                  company: '', purpose: st.bkNote, meetingType: st.bkType,
+                  company: '', purpose: st.bkNote, meetingType,
                   callCategory: st.bkCallCategory || 'discovery',
                   briefReference: st.bkBriefReference || null,
                   website: '',
@@ -4044,7 +4045,7 @@ class Component extends DCLogic {
               }
               this.clearBookingHoldTimer();
               this.setState({
-                bkBusy: false, bkStep: 4, bkBookedType: st.bkType, bkBookedStatus: 'pending',
+                bkBusy: false, bkStep: 4, bkBookedType: meetingType, bkBookedStatus: 'pending',
                 bkBookedPhone: st.bkPhone, bkJoinUrl: '', bkBookedRef: j.ref || '',
                 bkBookedSummary: st.bkHeldSummary || this.bookingSlotSummary(st.bkHeldDate, st.bkHeldTime),
                 bkHeldDate: '', bkHeldTime: '', bkHeldSummary: '',
@@ -4124,8 +4125,8 @@ class Component extends DCLogic {
             this.setState({
               sent: false,
               bkStep: 1, bkDay: -1, bkTime: -1, bkName: (st.fName || '').trim(),
-              bkEmail: (st.fEmail || '').trim(), bkPhone: '', bkType: 'zoom',
-              bkNote: bookingContext, bkErr: '', bkBookedType: 'zoom', bkBookedPhone: '', bkJoinUrl: '',
+              bkEmail: (st.fEmail || '').trim(), bkPhone: '', bkType: 'phone',
+              bkNote: bookingContext, bkErr: '', bkBookedType: 'phone', bkBookedPhone: '', bkJoinUrl: '',
               bkBookedSummary: '', bkHeldDate: '', bkHeldTime: '', bkHeldSummary: '', bkHoldId: '', bkHoldRemaining: 0,
               bkCallCategory: 'brief_discussion', bkBriefReference: st.ref || '', bkBookedRef: '',
               bkHoldId: '', bkHoldBusy: false, bkHoldRemaining: 0,
