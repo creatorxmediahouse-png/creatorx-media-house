@@ -7,6 +7,7 @@ type Booking = {
   full_name: string; email: string; phone?: string | null; company?: string | null;
   purpose?: string | null; timezone: string; zoom_join_url?: string | null;
   zoom_status?: string; calendar_status?: string;
+  call_category?: 'discovery' | 'brief_discussion'; brief_reference?: string | null;
 };
 type TimeRequest = {
   id: string; reference: string; preferred_date?: string | null; preferred_time?: string | null;
@@ -57,6 +58,7 @@ export default function AdminClient() {
   const [notice, setNotice] = useState('');
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('all');
+  const [categoryFilter, setCategoryFilter] = useState<'all' | 'discovery' | 'brief_discussion'>('all');
   const [tab, setTab] = useState<'bookings'|'requests'|'briefs'|'asks'|'availability'>('bookings');
   const [settings, setSettings] = useState<Settings | null>(null);
   const [blockDate, setBlockDate] = useState('');
@@ -122,10 +124,12 @@ export default function AdminClient() {
     return rows.filter(booking => {
       const effectiveStatus = booking.status === 'confirmed' && Date.parse(booking.end_at) < Date.now() ? 'completed' : booking.status;
       const statusOk = status === 'all' || effectiveStatus === status;
-      const searchOk = !search || [booking.full_name, booking.email, booking.phone, booking.company, booking.reference].join(' ').toLowerCase().includes(search);
-      return statusOk && searchOk;
+      const categoryOk = categoryFilter === 'all' || (booking.call_category || 'discovery') === categoryFilter;
+      const linkedBrief = booking.brief_reference || '';
+      const searchOk = !search || [booking.full_name, booking.email, booking.phone, booking.company, booking.reference, linkedBrief, booking.call_category || 'discovery'].join(' ').toLowerCase().includes(search);
+      return statusOk && categoryOk && searchOk;
     });
-  }, [data, query, status]);
+  }, [data, query, status, categoryFilter]);
 
   const filteredBriefs = useMemo(() => {
     const search = query.trim().toLowerCase();
@@ -171,6 +175,24 @@ export default function AdminClient() {
     setAsks([]);
     setAskTotal(0);
     setNotice('You have signed out.');
+  }
+
+  async function updateBookingAction(booking: Booking, action: 'confirm' | 'reject') {
+    const verb = action === 'confirm' ? 'confirm' : 'reject';
+    if (!window.confirm((action === 'confirm' ? 'Confirm' : 'Reject') + ' the call for ' + booking.full_name + '?')) return;
+    setError(''); setNotice('');
+    try {
+      const response = await fetch('/api/admin/bookings', {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reference: booking.reference, action, timezone: booking.timezone }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok || !body.ok) throw new Error(body.error || ('Could not ' + verb + ' this call.'));
+      setNotice(action === 'confirm'
+        ? 'Call confirmed. Calendar and meeting integrations were updated where connected.'
+        : 'Call rejected. Its reserved slot is now available again.');
+      await load();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : ('Could not ' + verb + ' this call.')); }
   }
 
   async function cancelBooking(booking: Booking) {
@@ -304,6 +326,7 @@ export default function AdminClient() {
   const upcoming = (data?.bookings || []).filter(item => item.status === 'confirmed' && Date.parse(item.start_at) >= now).length;
   const completed = (data?.bookings || []).filter(item => item.status === 'completed' || (item.status === 'confirmed' && Date.parse(item.end_at) < now)).length;
   const cancelled = (data?.bookings || []).filter(item => item.status === 'cancelled').length;
+  const pendingConfirmations = (data?.bookings || []).filter(item => item.status === 'pending').length;
 
   return (
     <div className="cx-admin-shell">
@@ -315,6 +338,7 @@ export default function AdminClient() {
       <div className="cx-admin-stats">
         <div><span>UPCOMING</span><strong>{upcoming}</strong></div>
         <div><span>ALL BOOKINGS</span><strong>{data?.bookings.length || 0}</strong></div>
+        <div><span>PENDING CONFIRMATION</span><strong>{pendingConfirmations}</strong></div>
         <div><span>COMPLETED</span><strong>{completed}</strong></div>
         <div><span>CANCELLED</span><strong>{cancelled}</strong></div>
         <div><span>PENDING REQUESTS</span><strong>{(data?.requests || []).filter(r => r.status === 'pending').length}</strong></div>
@@ -336,24 +360,47 @@ export default function AdminClient() {
 
       {tab === 'bookings' && (
         <section className="cx-admin-section">
-          <div className="cx-admin-section-head"><div><span>MEETING PIPELINE</span><h2>All bookings</h2></div><div className="cx-admin-filters">
-            <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search name, email, company…" />
-            <select value={status} onChange={e => setStatus(e.target.value)}><option value="all">All statuses</option><option value="confirmed">Upcoming / confirmed</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select>
+          <div className="cx-admin-section-head"><div><span>MEETING PIPELINE</span><h2>{categoryFilter === 'discovery' ? 'Discovery calls' : categoryFilter === 'brief_discussion' ? 'Brief discussion calls' : 'All bookings'}</h2></div><div className="cx-admin-filters">
+            <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search name, email, company or brief…" />
+            <select value={status} onChange={e => setStatus(e.target.value)}><option value="all">All statuses</option><option value="pending">Pending confirmation</option><option value="confirmed">Confirmed / upcoming</option><option value="completed">Completed</option><option value="rejected">Rejected</option><option value="cancelled">Cancelled</option></select>
           </div></div>
+          <div className="cx-admin-category-filters" role="group" aria-label="Booking category">
+            <button type="button" className={categoryFilter === 'all' ? 'active' : ''} onClick={() => setCategoryFilter('all')}>All Bookings</button>
+            <button type="button" className={categoryFilter === 'discovery' ? 'active' : ''} onClick={() => setCategoryFilter('discovery')}>Discovery Calls</button>
+            <button type="button" className={categoryFilter === 'brief_discussion' ? 'active' : ''} onClick={() => setCategoryFilter('brief_discussion')}>Brief Discussion Calls</button>
+          </div>
           {!bookings.length ? <div className="cx-admin-empty">{loading ? 'Loading bookings…' : 'No bookings match this view yet.'}</div> : (
             <div className="cx-admin-bookings">
               {bookings.map(booking => (
                 <article className="cx-admin-booking" key={booking.id}>
                   <div className="cx-admin-booking-date"><b>{new Intl.DateTimeFormat('en-IN', { timeZone: booking.timezone, day: '2-digit' }).format(new Date(booking.start_at))}</b><span>{new Intl.DateTimeFormat('en-IN', { timeZone: booking.timezone, month: 'short', year: 'numeric' }).format(new Date(booking.start_at))}</span></div>
                   <div className="cx-admin-booking-main">
-                    <div className="cx-admin-person"><strong>{booking.full_name}</strong><span className={'cx-admin-status ' + (booking.status === 'confirmed' && Date.parse(booking.end_at) < Date.now() ? 'completed' : booking.status)}>{booking.status === 'confirmed' && Date.parse(booking.end_at) < Date.now() ? 'completed' : booking.status}</span></div>
+                    <div className="cx-admin-person"><strong>{booking.full_name}</strong><span className={'cx-admin-status ' + (booking.status === 'confirmed' && Date.parse(booking.end_at) < Date.now() ? 'completed' : booking.status)}>{booking.status === 'confirmed' && Date.parse(booking.end_at) < Date.now() ? 'Completed' : booking.status === 'pending' ? 'Pending confirmation' : booking.status}</span><span className="cx-admin-call-category">{(booking.call_category || 'discovery') === 'brief_discussion' ? 'Brief discussion call' : 'Discovery call'}</span></div>
                     <a href={'mailto:' + booking.email}>{booking.email}</a>
                     <div className="cx-admin-booking-meta">{dateTime(booking.start_at, booking.timezone)} · {Math.round((Date.parse(booking.end_at) - Date.parse(booking.start_at)) / 60000)} min · {booking.timezone}</div>
                     <div className="cx-admin-detail-line">{[booking.phone, booking.company, (booking.purpose || '').replace(/^\[Meeting type: (?:phone|zoom)\]\s*/i, '')].filter(Boolean).join(' · ') || 'No additional details'}</div>
                     <div className="cx-admin-integration-line">Mode: {/^\[Meeting type: phone\]/i.test(booking.purpose || '') ? 'Phone call' : 'Zoom video meeting'} · Zoom: {booking.zoom_status || 'pending'} · Calendar: {booking.calendar_status || 'pending'}</div>
                   </div>
+                  {booking.call_category === 'brief_discussion' && (
+                    <div className="cx-admin-linked-brief">
+                      <b>ORIGINAL PROJECT BRIEF</b>
+                      {(() => {
+                        const linked = briefs.find(item => item.reference === booking.brief_reference);
+                        return linked ? <>
+                          <div>{linked.name} · {linked.reference}</div>
+                          <div>{linked.services?.join(' · ') || 'Services not specified'} · {linked.budget || 'Budget not specified'}</div>
+                          <details><summary>View submitted brief</summary><p>{linked.brief?.trim() || 'No additional project notes.'}</p></details>
+                        </> : <div>Brief reference: {booking.brief_reference || 'Not linked in this record'}</div>;
+                      })()}
+                    </div>
+                  )}
                   <div className="cx-admin-booking-actions">
                     {booking.zoom_join_url && <a href={booking.zoom_join_url} target="_blank" rel="noreferrer">Zoom ↗</a>}
+                    {booking.status === 'pending' && <>
+                      <button onClick={() => void updateBookingAction(booking, 'confirm')}>Confirm</button>
+                      <button className="danger" onClick={() => void updateBookingAction(booking, 'reject')}>Reject</button>
+                      <button className="danger" onClick={() => void cancelBooking(booking)}>Cancel</button>
+                    </>}
                     {booking.status === 'confirmed' && Date.parse(booking.end_at) >= Date.now() && <>
                       <button onClick={() => { setEditing(booking); setRescheduleValue(dateTimeInput(booking.start_at, data?.settings?.timezone || 'Asia/Kolkata')); }}>Reschedule</button>
                       <button className="danger" onClick={() => void cancelBooking(booking)}>Cancel</button>
