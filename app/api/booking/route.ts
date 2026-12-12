@@ -1,6 +1,6 @@
 import { failure, validEmail } from '../../../lib/studio';
 import {
-  bookingRpc, bookingVisitorOwnerHash, checkBookingRateLimit, errorMessage, localTimeToIso, validTimezone,
+  bookingRpc, bookingVisitorOwnerHash, checkBookingRateLimit, errorMessage, validTimezone,
 } from '../../../lib/booking-server';
 import { getGoogleBusy } from '../../../lib/booking-integrations';
 import { processBookingNotifications } from '../../../lib/booking-notifications';
@@ -25,26 +25,15 @@ export async function POST(req: Request) {
   const callCategory = data.callCategory === 'brief_discussion' ? 'brief_discussion' : 'discovery';
   const briefReference = typeof data.briefReference === 'string' ? data.briefReference : null;
   const bookingPurpose = ('[Meeting type: ' + meetingType + ']\n' + note).slice(0, 2000);
-  let holdId = typeof data.holdId === 'string' ? data.holdId : '';
+  const holdId = typeof data.holdId === 'string' ? data.holdId : '';
   const timezone = typeof data.timeZone === 'string' ? data.timeZone : 'Asia/Kolkata';
   if (!validTimezone(timezone)) return failure('Choose a valid timezone.', 400);
-
-  let legacyStartAt = '';
-  if (!holdId) {
-    if (typeof data.startAt === 'string' && Number.isFinite(Date.parse(data.startAt))) {
-      legacyStartAt = new Date(data.startAt).toISOString();
-    } else if (typeof data.date === 'string' && typeof data.time === 'string') {
-      try { legacyStartAt = localTimeToIso(data.date, data.time, timezone); }
-      catch { return failure('Choose a valid date and time.', 400); }
-    }
-  }
   const idempotencyKey = (req.headers.get('Idempotency-Key') || data.idempotencyKey || crypto.randomUUID()).slice(0, 120);
 
   if (
     !name || name.length > 120 || !validEmail(email) || phone.length > 40
     || (meetingType === 'phone' && !phone) || company.length > 160 || note.length > 1900
-    || (!holdId && (!legacyStartAt || Date.parse(legacyStartAt) <= Date.now()))
-    || (holdId && !UUID.test(holdId))
+    || !UUID.test(holdId)
     || (callCategory === 'brief_discussion' && (!briefReference || !UUID.test(briefReference)))
     || (callCategory === 'discovery' && briefReference !== null)
   ) return failure('Please check your details and choose a reserved time.', 400);
@@ -55,27 +44,8 @@ export async function POST(req: Request) {
     }
 
     let ownerHash = '';
-    if (holdId) {
-      try { ownerHash = bookingVisitorOwnerHash(data.visitorToken); }
-      catch { return failure('Your booking session has expired. Please choose a time again.', 400); }
-    } else {
-      // Backward compatibility for cached pages from before the 15-minute hold UI
-      // was deployed. They still receive a real shared hold which is immediately
-      // converted into a pending request, never an unreserved confirmed booking.
-      try {
-        ownerHash = bookingVisitorOwnerHash(crypto.randomUUID());
-        const legacyHold = await bookingRpc<Record<string, unknown>>('create_booking_hold', {
-          p_start_at: legacyStartAt,
-          p_timezone: timezone,
-          p_owner_hash: ownerHash,
-        });
-        holdId = String(legacyHold.hold_id || '');
-        if (!UUID.test(holdId)) return failure('That time could not be reserved. Please choose another slot.', 409);
-      } catch (error) {
-        const status = (error as Error & { status?: number }).status;
-        return failure(errorMessage(error), status === 409 ? 409 : status && status >= 400 && status < 500 ? status : 503);
-      }
-    }
+    try { ownerHash = bookingVisitorOwnerHash(data.visitorToken); }
+    catch { return failure('Your booking session has expired. Please choose a time again.', 400); }
 
     const hold = await bookingRpc<Record<string, unknown>>('get_booking_hold', { p_owner_hash: ownerHash });
     if (!hold || hold.hold_id !== holdId) {
