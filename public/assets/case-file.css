@@ -367,8 +367,8 @@
   .cxf-cards { display: none; }
 }
 
-/* ---------- Reduced motion: no pinning, files listed under the folder ---------- */
-@media (max-width: 860px), (pointer: coarse), (prefers-reduced-motion: reduce) {
+/* ---------- Reduced motion only: static list for visitors who request less motion ---------- */
+@media (prefers-reduced-motion: reduce) {
   .cxf { height: auto; }
   .cxf-scene { position: static; height: auto; overflow: visible; padding-block: 72px; }
   .cxf-rig { position: relative; left: auto; margin: 0 auto; transform: none !important; display: flex; flex-direction: column; }
@@ -439,9 +439,8 @@
 .cxf{margin-top:-1px;}
 
 
-/* Mobile/touch safety: this section becomes a normal document-flow stack.
-   Clear all scroll-driven layering so paper files never remain shaded or offset. */
-@media (max-width: 860px), (pointer: coarse), (prefers-reduced-motion: reduce) {
+/* Reduced-motion override only. Phones keep the pinned, scroll-driven case-file animation. */
+@media (prefers-reduced-motion: reduce) {
   #top #why-creatorx.cxf {
     height: auto !important;
     min-height: 0 !important;
