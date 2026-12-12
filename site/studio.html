@@ -2463,7 +2463,9 @@
                   </label>
                 </sc-if>
               </div>
-              <textarea rows="2" value="{{ bkNote }}" onChange="{{ bkOnNote }}" placeholder="Anything we should know? (optional)" style="width:100%;padding:13px 16px;border-radius:14px;border:1px solid rgba(22,11,3,0.2);background:rgba(255,255,255,0.85);font-family:'Space Grotesk',sans-serif;font-size:15px;color:#160b03;outline:none;resize:vertical;" aria-label="Anything we should know? (optional)" maxlength="5000"></textarea>
+              <sc-if value="{{ bkIsDiscovery }}" hint-placeholder-val="{{ true }}">
+                <textarea rows="2" value="{{ bkNote }}" onChange="{{ bkOnNote }}" placeholder="Anything we should know? (optional)" style="width:100%;padding:13px 16px;border-radius:14px;border:1px solid rgba(22,11,3,0.2);background:rgba(255,255,255,0.85);font-family:'Space Grotesk',sans-serif;font-size:15px;color:#160b03;outline:none;resize:vertical;" aria-label="Anything we should know? (optional)" maxlength="5000"></textarea>
+              </sc-if>
               <button type="button" onClick="{{ bkConfirm }}" disabled="{{ bkConfirmDisabled }}" style="display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 22px;border-radius:999px;border:none;background:#160b03;color:#F5F4F2;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;cursor:{{ bkConfirmDisabled ? 'not-allowed' : 'pointer' }};opacity:{{ bkConfirmDisabled ? '0.55' : '1' }};">{{ bkBtn }}<span style="width:38px;height:38px;border-radius:50%;background:#F25623;color:#160b03;display:grid;place-items:center;">&rarr;</span></button>
               <sc-if value="{{ bkErr }}" hint-placeholder-val="{{ false }}"><div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;color:#160b03;">{{ bkErrText }}</div></sc-if>
             </sc-if>
@@ -4021,7 +4023,7 @@ class Component extends DCLogic {
             this._bkLoaded = false;
             this.refreshBookingAvailability();
           },
-          bkBtn: st.bkBusy ? 'Submitting…' : 'Submit call request',
+          bkBtn: st.bkBusy ? 'Booking…' : (st.bkCallCategory === 'brief_discussion' ? 'Book phone call' : 'Submit call request'),
           bkErr: !!st.bkErr, bkErrText: st.bkErr,
           bkConfirm: async () => {
             if (!st.bkHeldDate || !st.bkHeldTime || !st.bkHoldId || st.bkHoldRemaining <= 0) {
