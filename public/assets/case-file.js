@@ -75,25 +75,32 @@
     var bar = 24, m = 20;
     var tabRoom = parseFloat(getComputedStyle(E.rig).paddingTop) || 40;
     var H = E.rig.offsetHeight;
-    var fileHeights = E.files.map(function (f) { return f.offsetHeight; });
-    var fileH = Math.max.apply(null, fileHeights.concat([E.filesBox.offsetHeight]));
+    var fileH = E.filesBox.offsetHeight;
     var peek = narrow ? 34 : 54;
     var peekRoom = peek * 3 + 14;
     var overlap = 26;
-    // Keep the full-stack height for scale fitting only. The folder flap itself
-    // follows the bottom edge of the currently exposed sheet during playback.
+
+    // The file stack rises out of the folder. The flap moves down by just
+    // enough to expose one full sheet, with a small overlap at the paper edge.
     var foldOpen = peekRoom + fileH - overlap - tabRoom;
-    var hiddenStart = Math.min(0, tabRoom + E.cover.offsetHeight - fileH - peekRoom - 14);
-    var baseFold = Math.max(0, peekRoom - tabRoom - 10);
     var coverShow = Math.min(H - tabRoom, narrow ? 250 : 320);
     var sC = Math.min(1, (V - bar - 2 * m) / H);
     var yC = Math.max(m, (V - bar - H * sC) / 2);
     var sO = Math.min(sC, (V - bar - m) / (foldOpen + tabRoom + coverShow));
-    G = { peek: peek, peekRoom: peekRoom, tabRoom: tabRoom, overlap: overlap, fileHeights: fileHeights, foldOpen: foldOpen, hiddenStart: hiddenStart, baseFold: baseFold, sC: sC, sO: sO, yC: NAV + yC, yO: NAV + m * 0.5 };
+    G = {
+      peek: peek,
+      peekRoom: peekRoom,
+      tabRoom: tabRoom,
+      foldOpen: foldOpen,
+      sC: sC,
+      sO: sO,
+      yC: NAV + yC,
+      yO: NAV + m * 0.5
+    };
     E.filesBox.style.top = peekRoom + 'px';
   }
 
-  function progress() {
+function progress() {
     var total = E.section.offsetHeight - E.scene.offsetHeight;
     if (total <= 0) return 0;
     return clamp(-E.section.getBoundingClientRect().top / total);
@@ -106,49 +113,49 @@
     if (reduce.matches) { clearAnimatedStyles(); return; }
     staticScene = null;
     if (E.scene !== lastScene || G.sC == null) { lastScene = E.scene; measure(); }
+
     var p = progress();
-    var o = ease(seg(p, OPEN)) * (1 - ease(seg(p, CLOSE)));
+    var opening = ease(seg(p, OPEN));
+    var closing = ease(seg(p, CLOSE));
+    var o = opening * (1 - closing);
     var s = lerp(G.sC, G.sO, o);
     var y = lerp(G.yC, G.yO, o);
-    E.rig.style.transform = 'translate(-50%, ' + y.toFixed(1) + 'px) scale(' + s.toFixed(4) + ')';
+    var fold = G.foldOpen * o;
 
+    E.rig.style.transform = 'translate(-50%, ' + y.toFixed(1) + 'px) scale(' + s.toFixed(4) + ')';
+    if (E.under) E.under.style.transform = 'translateY(' + fold.toFixed(1) + 'px)';
+    E.cover.style.transform = 'translateY(' + fold.toFixed(1) + 'px)';
+
+    // Each page starts below the folder opening and travels upward into view.
+    // Later pages push earlier pages back by one consistent paper-stack step.
     var e = ENTER.map(function (r) { return ease(seg(p, r)); });
-    // Retract sheets one at a time from the back of the stack.
-    e = e.map(function (value, i) { return value * (1 - ease(seg(p, REVERSE[i]))); });
-    var start = G.hiddenStart;
+    e = e.map(function (value, i) {
+      return value * (1 - ease(seg(p, REVERSE[i])));
+    });
+    var start = Math.max(0, G.tabRoom + fold - G.peekRoom + 14);
     var active = -1;
-    var exposedBottom = 0;
+
     E.files.forEach(function (f, i) {
       var depth = 0;
       for (var j = i + 1; j < e.length; j++) depth += e[j];
       var ty = (1 - e[i]) * start - depth * G.peek;
       var sc = 1 - depth * 0.035;
       var rot = window.innerWidth < 600 ? 0 : TILT[i] + (1 - e[i]) * 2.5;
+
       f.style.transform = 'translateY(' + ty.toFixed(1) + 'px) scale(' + sc.toFixed(4) + ') rotate(' + rot.toFixed(2) + 'deg)';
       f.style.setProperty('--shade', Math.min(depth * .12, .36).toFixed(3));
       f.style.visibility = e[i] > .001 ? 'visible' : 'hidden';
       f.style.zIndex = i + 1;
       f.inert = depth > .5 || e[i] < .5;
       if (e[i] > .5) active = i;
-      if (e[i] > .001) {
-        var bottom = G.peekRoom + ty + G.fileHeights[i] * sc;
-        exposedBottom = Math.max(exposedBottom, bottom);
-      }
     });
 
-    // Align the folder cover to the bottom edge of the sheets currently on
-    // screen. This avoids a giant gap when the active page is shorter than
-    // the tallest of the four case files.
-    var fold = Math.max(G.baseFold * o, exposedBottom > 0 ? exposedBottom - G.overlap - G.tabRoom : 0);
-    fold = Math.min(G.foldOpen, fold);
-    if (E.under) E.under.style.transform = 'translateY(' + fold.toFixed(1) + 'px)';
-    E.cover.style.transform = 'translateY(' + fold.toFixed(1) + 'px)';
     if (E.hint) E.hint.style.opacity = (1 - seg(p, [0, 0.05])).toFixed(3);
     if (E.railEl) E.railEl.style.opacity = o.toFixed(3);
     E.rail.forEach(function (li, i) { li.classList.toggle('is-on', i === active); });
   }
 
-  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(render); } }
+function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(render); } }
 
   function scrollToFile(i) {
     if (!els()) return;
