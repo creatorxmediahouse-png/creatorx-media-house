@@ -3833,7 +3833,8 @@ class Component extends DCLogic {
             }
           },
           resetBrief: () => this.setState({ sent: false, fName: '', fEmail: '', fBrief: '' }),
-          openBooking: () => {
+          openBooking: (event) => {
+            if (event && typeof event.preventDefault === 'function') event.preventDefault();
             const st = this.state;
             const serviceNames = ['Brand strategy','Video production','Photography','Video editing','Social media','Paid ads','SEO','Website','AI content','Podcasts','Creator collabs','Event coverage'];
             const budgetNames = ['< $2K','$2–5K','$5–10K','$10K+'];
