@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { processBookingNotifications } from '../../../../lib/booking-notifications';
+import { bookingRpc } from '../../../../lib/booking-server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -16,8 +17,9 @@ function isAuthorized(req: Request, expected: string | undefined) {
 
 async function runNotifications() {
   try {
+    const holds = await bookingRpc<Record<string, unknown>>('expire_booking_slot_holds').catch(() => ({ expired_count: 0 }));
     const result = await processBookingNotifications(50);
-    return Response.json({ ok: true, ...result }, { headers: { 'Cache-Control': 'no-store' } });
+    return Response.json({ ok: true, expiredHolds: Number(holds.expired_count || 0), ...result }, { headers: { 'Cache-Control': 'no-store' } });
   } catch {
     return Response.json({ ok: false, error: 'Notification processing failed' }, { status: 503 });
   }
