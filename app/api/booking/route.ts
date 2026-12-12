@@ -24,7 +24,7 @@ export async function POST(req: Request) {
   const meetingType: 'phone' | 'zoom' = data.meetingType === 'phone' ? 'phone' : 'zoom';
   const callCategory = data.callCategory === 'brief_discussion' ? 'brief_discussion' : 'discovery';
   const briefReference = typeof data.briefReference === 'string' ? data.briefReference : null;
-  const bookingPurpose = ('[Meeting type: ' + meetingType + ']\\n' + note).slice(0, 2000);
+  const bookingPurpose = ('[Meeting type: ' + meetingType + ']\n' + note).slice(0, 2000);
   let holdId = typeof data.holdId === 'string' ? data.holdId : '';
   const timezone = typeof data.timeZone === 'string' ? data.timeZone : 'Asia/Kolkata';
   if (!validTimezone(timezone)) return failure('Choose a valid timezone.', 400);
