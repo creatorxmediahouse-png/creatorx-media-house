@@ -24,6 +24,7 @@ export async function POST(req: Request) {
   const meetingType: 'phone' | 'zoom' = data.meetingType === 'phone' ? 'phone' : 'zoom';
   const callCategory = data.callCategory === 'brief_discussion' ? 'brief_discussion' : 'discovery';
   const briefReference = typeof data.briefReference === 'string' ? data.briefReference : null;
+  const whatsappAvailable = callCategory === 'brief_discussion' && data.whatsappAvailable === true;
   const bookingPurpose = ('[Meeting type: ' + meetingType + ']\n' + note).slice(0, 2000);
   const holdId = typeof data.holdId === 'string' ? data.holdId : '';
   const timezone = typeof data.timeZone === 'string' ? data.timeZone : 'Asia/Kolkata';
@@ -81,6 +82,7 @@ export async function POST(req: Request) {
       p_admin_email: process.env.CONTACT_NOTIFICATION_EMAIL || null,
       p_call_category: callCategory,
       p_brief_reference: briefReference,
+      p_whatsapp_available: whatsappAvailable,
     });
 
     const reference = String(booking.reference || '');
@@ -96,6 +98,7 @@ export async function POST(req: Request) {
       meetingType,
       callCategory,
       briefReference,
+      whatsappAvailable,
       status: 'pending',
       notificationProviderConfigured: emailQueue.configured,
       message: 'Your call request has been submitted. The selected time remains reserved while CreatorX reviews it.',
