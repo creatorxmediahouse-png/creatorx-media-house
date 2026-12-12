@@ -59,12 +59,20 @@ export default function AdminClient() {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('all');
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'discovery' | 'brief_discussion'>('all');
+  const [clockNow, setClockNow] = useState(0);
   const [tab, setTab] = useState<'bookings'|'requests'|'briefs'|'asks'|'availability'>('bookings');
   const [settings, setSettings] = useState<Settings | null>(null);
   const [blockDate, setBlockDate] = useState('');
   const [blockReason, setBlockReason] = useState('Unavailable');
   const [editing, setEditing] = useState<Booking | null>(null);
   const [rescheduleValue, setRescheduleValue] = useState('');
+
+  useEffect(() => {
+    const updateClock = () => setClockNow(Date.now());
+    updateClock();
+    const timer = window.setInterval(updateClock, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -122,14 +130,14 @@ export default function AdminClient() {
     const rows = data?.bookings || [];
     const search = query.trim().toLowerCase();
     return rows.filter(booking => {
-      const effectiveStatus = booking.status === 'confirmed' && Date.parse(booking.end_at) < Date.now() ? 'completed' : booking.status;
+      const effectiveStatus = booking.status === 'confirmed' && Date.parse(booking.end_at) < clockNow ? 'completed' : booking.status;
       const statusOk = status === 'all' || effectiveStatus === status;
       const categoryOk = categoryFilter === 'all' || (booking.call_category || 'discovery') === categoryFilter;
       const linkedBrief = booking.brief_reference || '';
       const searchOk = !search || [booking.full_name, booking.email, booking.phone, booking.company, booking.reference, linkedBrief, booking.call_category || 'discovery'].join(' ').toLowerCase().includes(search);
       return statusOk && categoryOk && searchOk;
     });
-  }, [data, query, status, categoryFilter]);
+  }, [data, query, status, categoryFilter, clockNow]);
 
   const filteredBriefs = useMemo(() => {
     const search = query.trim().toLowerCase();
@@ -322,7 +330,7 @@ export default function AdminClient() {
     </section>
   );
 
-  const now = Date.now();
+  const now = clockNow;
   const upcoming = (data?.bookings || []).filter(item => item.status === 'confirmed' && Date.parse(item.start_at) >= now).length;
   const completed = (data?.bookings || []).filter(item => item.status === 'completed' || (item.status === 'confirmed' && Date.parse(item.end_at) < now)).length;
   const cancelled = (data?.bookings || []).filter(item => item.status === 'cancelled').length;
