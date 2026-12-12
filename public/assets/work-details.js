@@ -56,8 +56,8 @@
     if (!mobileMode.matches) {
       cards().forEach((card) => {
         const panel = card.querySelector('.cxwork-copy');
-        if (panel) panel.setAttribute('aria-hidden', 'false');
         setCardOpen(card, false);
+        if (panel) panel.setAttribute('aria-hidden', 'false');
       });
     } else {
       cards().forEach((card) => setCardOpen(card, false));
