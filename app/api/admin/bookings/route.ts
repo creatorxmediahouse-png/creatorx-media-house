@@ -35,7 +35,7 @@ export async function PATCH(req: Request) {
   }
 
   try {
-    const settings = await bookingRpc<Record<string, any>>('admin_get_availability_settings');
+    const settings = await bookingRpc<Record<string, unknown>>('admin_get_availability_settings');
     const timezone = String(settings.timezone || 'Asia/Kolkata');
     let startAt: string | null = null;
 
@@ -47,7 +47,7 @@ export async function PATCH(req: Request) {
       catch { return failure('Choose a valid new meeting time.', 400); }
     }
 
-    const booking = await bookingRpc<Record<string, any>>('admin_update_booking', {
+    const booking = await bookingRpc<Record<string, unknown>>('admin_update_booking', {
       p_reference: data.reference,
       p_action: data.action,
       p_start_at: startAt,
