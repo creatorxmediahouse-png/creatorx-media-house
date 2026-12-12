@@ -3,7 +3,7 @@ type GoogleEvent = { id: string };
 
 const zoomConfig = () => Boolean(
   process.env.ZOOM_ACCOUNT_ID && process.env.ZOOM_CLIENT_ID
-  && process.env.ZOOM_CLIENT_SECRET && process.env.ZOOM_USER_ID,
+  && process.env.ZOOM_CLIENT_SECRET,
 );
 
 const googleConfig = () => Boolean(
@@ -27,10 +27,25 @@ async function zoomAccessToken() {
   return data.access_token as string;
 }
 
+async function zoomHostUserId(token: string) {
+  // Resolve the account owner's host ID from the Server-to-Server OAuth token.
+  // ZOOM_USER_ID remains an optional override for accounts with a dedicated host.
+  if (process.env.ZOOM_USER_ID) return process.env.ZOOM_USER_ID;
+  const response = await fetch('https://api.zoom.us/v2/users/me', {
+    method: 'GET',
+    headers: { Authorization: 'Bearer ' + token },
+    cache: 'no-store',
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.id) throw new Error('Zoom host account could not be resolved');
+  return String(data.id);
+}
+
 export async function createZoomMeeting(input: { startAt: string; duration: number; name: string; email: string }): Promise<ZoomMeeting | null> {
   const token = await zoomAccessToken();
   if (!token) return null;
-  const response = await fetch('https://api.zoom.us/v2/users/' + encodeURIComponent(process.env.ZOOM_USER_ID!) + '/meetings', {
+  const userId = await zoomHostUserId(token);
+  const response = await fetch('https://api.zoom.us/v2/users/' + encodeURIComponent(userId) + '/meetings', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
     body: JSON.stringify({
