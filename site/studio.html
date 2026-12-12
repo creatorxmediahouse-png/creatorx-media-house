@@ -3785,7 +3785,7 @@ class Component extends DCLogic {
               selectedServices.length ? 'Services: ' + selectedServices.join(', ') : '',
               typeof st.cBud === 'number' ? 'Budget: ' + budgetNames[st.cBud] : '',
               (st.fBrief || '').trim() ? 'Brief: ' + (st.fBrief || '').trim() : '',
-            ].filter(Boolean).join('\\n').slice(0, 1750);
+            ].filter(Boolean).join('\n').slice(0, 1750);
             this.setState({
               bkStep: 1, bkDay: -1, bkTime: -1, bkName: (st.fName || '').trim(),
               bkEmail: (st.fEmail || '').trim(), bkPhone: '', bkType: 'zoom',
