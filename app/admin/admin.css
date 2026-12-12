@@ -24,7 +24,7 @@
 
 
 /* Ask Us — Still Curious question inbox */
-.cx-admin-stats{grid-template-columns:repeat(7,minmax(0,1fr))}
+.cx-admin-stats{grid-template-columns:repeat(8,minmax(0,1fr))}
 .cx-admin-ask-list{display:flex;flex-direction:column;gap:9px}
 .cx-admin-ask{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:17px;align-items:center;padding:17px;border:1px solid #ffffff1c;border-radius:16px;background:#171615}
 .cx-admin-ask-date{width:64px;height:62px;border-radius:13px;background:#f25623;color:#160b03;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -43,3 +43,15 @@
   .cx-admin-ask-date b{font-size:19px}
   .cx-admin-ask-actions{grid-column:2;justify-self:start}
 }
+
+/* Call categories and their source project brief: additions to the existing booking cards. */
+.cx-admin-category-filters{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:-5px 0 18px}
+.cx-admin-category-filters button{padding:9px 13px;border:1px solid #ffffff20;border-radius:999px;background:#171615;color:#b9b3ac;font-size:10px;font-weight:800;cursor:pointer}
+.cx-admin-category-filters button.active{background:#f25623;border-color:#f25623;color:#160b03}
+.cx-admin-call-category{font-size:9px;font-weight:800;letter-spacing:.04em;color:#f6b08e;padding:4px 7px;border:1px solid #f2562340;border-radius:999px;background:#f2562312}
+.cx-admin-linked-brief{grid-column:2/4;min-width:0;padding:12px 14px;border:1px solid #f2562338;border-radius:12px;background:#f256230a;display:flex;flex-direction:column;gap:5px;color:#bdb4aa;font-size:10px;overflow-wrap:anywhere}
+.cx-admin-linked-brief>b{font-size:8px;letter-spacing:.15em;color:#f25623}
+.cx-admin-linked-brief details{margin-top:4px}
+.cx-admin-linked-brief summary{color:#f2eee8;font-size:10px;font-weight:800;cursor:pointer}
+.cx-admin-linked-brief p{margin:8px 0 0;padding:10px 12px;border-left:2px solid #f25623;background:#ffffff08;border-radius:0 8px 8px 0;color:#d1cbc3;font-size:11px;line-height:1.55;white-space:pre-wrap}
+@media(max-width:620px){.cx-admin-linked-brief{grid-column:2;}}
