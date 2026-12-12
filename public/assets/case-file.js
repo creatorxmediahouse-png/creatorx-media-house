@@ -14,11 +14,10 @@
     }
     return Math.max(56, Math.min(96, nav.offsetHeight || 64));
   }
+  // The folder opens first. Then each page rises out as the visitor scrolls.
+  // Pages stay out while scrolling down; scrolling back up naturally reverses them.
   var OPEN = [0.0, 0.12];
-  var ENTER = [[0.08, 0.24], [0.24, 0.40], [0.40, 0.56], [0.56, 0.72]];
-  var CLOSE = [0.76, 1.0];
-  // Close in reverse order: file 04 first, then 03, 02 and 01.
-  var REVERSE = [[0.94, 1.0], [0.88, 0.94], [0.82, 0.88], [0.76, 0.82]];
+  var ENTER = [[0.12, 0.31], [0.31, 0.52], [0.52, 0.73], [0.73, 0.94]];
   var TILT = [-0.5, 0.45, -0.35, 0.3];
   var G = {}, E = {};
 
@@ -116,11 +115,11 @@ function progress() {
 
     var p = progress();
     var opening = ease(seg(p, OPEN));
-    var closing = ease(seg(p, CLOSE));
-    var o = opening * (1 - closing);
-    var s = lerp(G.sC, G.sO, o);
-    var y = lerp(G.yC, G.yO, o);
-    var fold = G.foldOpen * o;
+    // Hold the folder open for the entire emergence sequence. It must not
+    // close while the visitor is still scrolling down through the pages.
+    var s = lerp(G.sC, G.sO, opening);
+    var y = lerp(G.yC, G.yO, opening);
+    var fold = G.foldOpen * opening;
 
     E.rig.style.transform = 'translate(-50%, ' + y.toFixed(1) + 'px) scale(' + s.toFixed(4) + ')';
     if (E.under) E.under.style.transform = 'translateY(' + fold.toFixed(1) + 'px)';
@@ -129,9 +128,9 @@ function progress() {
     // Each page starts below the folder opening and travels upward into view.
     // Later pages push earlier pages back by one consistent paper-stack step.
     var e = ENTER.map(function (r) { return ease(seg(p, r)); });
-    e = e.map(function (value, i) {
-      return value * (1 - ease(seg(p, REVERSE[i])));
-    });
+    // Positive Y places each page below the folder lip. As scroll progress
+    // increases, translateY falls toward zero: the sheet physically rises
+    // out of the folder. New sheets push the older ones back in the stack.
     var start = Math.max(0, G.tabRoom + fold - G.peekRoom + 14);
     var active = -1;
 
