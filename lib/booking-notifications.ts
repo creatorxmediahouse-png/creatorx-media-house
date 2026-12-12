@@ -38,11 +38,23 @@ function emailContent(item: Notification) {
   let heading = 'Your CreatorX appointment';
   let intro = 'Your appointment information is below.';
   if (item.type === 'admin_new_booking') {
-    subject = (phoneCall ? 'New phone call booking — ' : 'New video meeting booking — ') + name;
-    heading = phoneCall ? 'New phone call booking' : 'New video meeting booking';
+    subject = (phoneCall ? 'New phone call request — ' : 'New video meeting request — ') + name;
+    heading = 'New call · Pending confirmation';
     intro = phoneCall
-      ? 'A phone call has been booked. Please call the client at the number below.'
-      : 'A new Zoom video meeting has been booked on the CreatorX website.';
+      ? 'A visitor requested a phone call. The selected slot is reserved pending your confirmation.'
+      : 'A visitor requested a Zoom video call. The selected slot is reserved pending your confirmation.';
+  } else if (item.type === 'pending_confirmation') {
+    subject = 'We received your CreatorX call request';
+    heading = 'Call request received';
+    intro = 'Your selected time is being held while our team reviews your request. Your call is not confirmed until CreatorX sends a confirmation.';
+  } else if (item.type === 'customer_confirmation') {
+    subject = 'Your CreatorX call is confirmed';
+    heading = 'Your call is confirmed';
+    intro = 'Your CreatorX call has been confirmed. Your meeting details are below.';
+  } else if (item.type === 'rejected') {
+    subject = 'Update on your CreatorX call request';
+    heading = 'Call time unavailable';
+    intro = 'We could not confirm the time you requested. Please reply to this email and we will help arrange another time.';
   } else if (item.type === 'admin_time_request') {
     subject = 'New requested meeting time — ' + name; heading = 'New time request';
     intro = 'A visitor requested a time. This is a pending request, not a confirmed booking.';
