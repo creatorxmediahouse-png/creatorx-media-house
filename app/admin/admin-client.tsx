@@ -10,6 +10,7 @@ type Booking = {
   purpose?: string | null; timezone: string; zoom_join_url?: string | null;
   zoom_status?: string; calendar_status?: string;
   call_category?: 'discovery' | 'brief_discussion'; brief_reference?: string | null;
+  whatsapp_available?: boolean;
 };
 type TimeRequest = {
   id: string; reference: string; preferred_date?: string | null; preferred_time?: string | null;
@@ -391,6 +392,7 @@ export default function AdminClient() {
                     {booking.created_at && <div className="cx-admin-detail-line">Request received {dateTime(booking.created_at, booking.timezone)}</div>}
                     <div className="cx-admin-detail-line">{[booking.phone, booking.company, (booking.purpose || '').replace(/^\[Meeting type: (?:phone|zoom)\]\s*/i, '')].filter(Boolean).join(' · ') || 'No additional details'}</div>
                     <div className="cx-admin-integration-line">Mode: {/^\[Meeting type: phone\]/i.test(booking.purpose || '') ? 'Phone call' : 'Zoom video meeting'} · Zoom: {booking.zoom_status || 'pending'} · Calendar: {booking.calendar_status || 'pending'}</div>
+                    {booking.call_category === 'brief_discussion' && <div className="cx-admin-detail-line">WhatsApp: <strong>{booking.whatsapp_available ? 'Available' : 'Not available'}</strong></div>}
                   </div>
                   {booking.call_category === 'brief_discussion' && (
                     <div className="cx-admin-linked-brief">
