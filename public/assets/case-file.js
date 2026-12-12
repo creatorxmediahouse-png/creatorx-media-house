@@ -121,6 +121,11 @@ function progress() {
     var y = lerp(G.yC, G.yO, opening);
     var fold = G.foldOpen * opening;
 
+    // Before opening, the pages remain behind the front cover. Once the
+    // folder starts opening, lift the complete page stack above the lowered
+    // flap so no sheet is visually sliced by the cover edge.
+    E.filesBox.style.zIndex = opening > 0.01 ? '4' : '2';
+
     E.rig.style.transform = 'translate(-50%, ' + y.toFixed(1) + 'px) scale(' + s.toFixed(4) + ')';
     if (E.under) E.under.style.transform = 'translateY(' + fold.toFixed(1) + 'px)';
     E.cover.style.transform = 'translateY(' + fold.toFixed(1) + 'px)';
@@ -150,7 +155,7 @@ function progress() {
     });
 
     if (E.hint) E.hint.style.opacity = (1 - seg(p, [0, 0.05])).toFixed(3);
-    if (E.railEl) E.railEl.style.opacity = o.toFixed(3);
+    if (E.railEl) E.railEl.style.opacity = opening.toFixed(3);
     E.rail.forEach(function (li, i) { li.classList.toggle('is-on', i === active); });
   }
 
