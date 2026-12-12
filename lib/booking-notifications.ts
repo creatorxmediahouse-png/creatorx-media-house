@@ -1,4 +1,5 @@
 import { bookingRpc } from './booking-server';
+import { bookingMeetingType, bookingPurposeText } from './booking-integrations';
 
 type Notification = {
   id: string; type: string; recipient: string;
@@ -29,23 +30,30 @@ function emailContent(item: Notification) {
   const name = booking?.full_name || request?.full_name || 'there';
   const reference = booking?.reference || request?.reference || '';
   const joinUrl = booking?.zoom_join_url;
+  const phoneCall = booking ? bookingMeetingType(booking.purpose) === 'phone' : false;
+  const meetingTypeLabel = phoneCall ? 'Phone call' : 'Zoom video meeting';
   const time = booking ? meetingTime(booking.start_at, booking.timezone) : '';
   const duration = booking ? Math.round((Date.parse(booking.end_at) - Date.parse(booking.start_at)) / 60000) : 30;
   let subject = 'CreatorX Media House — Booking update';
-  let heading = 'Your CreatorX meeting';
-  let intro = 'Your meeting information is below.';
+  let heading = 'Your CreatorX appointment';
+  let intro = 'Your appointment information is below.';
   if (item.type === 'admin_new_booking') {
-    subject = 'New discovery call booking — ' + name; heading = 'New discovery call';
-    intro = 'A new meeting has been booked on the CreatorX website.';
+    subject = (phoneCall ? 'New phone call booking — ' : 'New video meeting booking — ') + name;
+    heading = phoneCall ? 'New phone call booking' : 'New video meeting booking';
+    intro = phoneCall
+      ? 'A phone call has been booked. Please call the client at the number below.'
+      : 'A new Zoom video meeting has been booked on the CreatorX website.';
   } else if (item.type === 'admin_time_request') {
     subject = 'New requested meeting time — ' + name; heading = 'New time request';
     intro = 'A visitor requested a time. This is a pending request, not a confirmed booking.';
   } else if (item.type === 'reminder_24h') {
-    subject = 'Reminder: your CreatorX meeting is tomorrow'; heading = 'Your meeting is tomorrow';
-    intro = 'A quick reminder about your upcoming CreatorX discovery call.';
+    subject = phoneCall ? 'Reminder: your CreatorX phone call is tomorrow' : 'Reminder: your CreatorX video meeting is tomorrow';
+    heading = 'Your appointment is tomorrow';
+    intro = phoneCall ? 'A reminder: the CreatorX team will call you tomorrow.' : 'A reminder about your upcoming CreatorX Zoom video meeting.';
   } else if (item.type === 'reminder_1h') {
-    subject = 'Reminder: your CreatorX meeting starts in one hour'; heading = 'Your meeting starts in one hour';
-    intro = 'Your CreatorX discovery call is coming up soon.';
+    subject = phoneCall ? 'Reminder: your CreatorX phone call starts in one hour' : 'Reminder: your CreatorX video meeting starts in one hour';
+    heading = 'Your appointment starts in one hour';
+    intro = phoneCall ? 'The CreatorX team will call you in about one hour.' : 'Your CreatorX Zoom video meeting is coming up soon.';
   } else if (item.type === 'cancelled') {
     subject = 'Your CreatorX meeting has been cancelled'; heading = 'Meeting cancelled';
     intro = 'This CreatorX meeting has been cancelled.';
@@ -58,10 +66,11 @@ function emailContent(item: Notification) {
     ? [
         ['Date & time', time],
         ['Duration', duration + ' minutes'],
+        ['Meeting type', meetingTypeLabel],
         ['Email', booking.email],
         ['Phone', booking.phone || 'Not provided'],
         ['Company', booking.company || 'Not provided'],
-        ['Purpose', booking.purpose || 'Not provided'],
+        ['Purpose', bookingPurposeText(booking.purpose) || 'Not provided'],
         ['Reference', reference],
       ]
     : request ? [
@@ -83,12 +92,14 @@ function emailContent(item: Notification) {
   ).join('');
   const zoom = joinUrl
     ? '<p style="margin:22px 0"><a href="' + escapeHtml(joinUrl) + '" style="display:inline-block;background:#ef5b2a;color:#160b03;text-decoration:none;font-weight:700;border-radius:999px;padding:13px 22px">Join Zoom meeting →</a></p>'
-    : booking ? '<p style="margin:22px 0;padding:13px 15px;background:#fff4ec;border-radius:12px;color:#80513f;font-size:12px;line-height:1.6">Your time is reserved. The Zoom meeting link will be sent separately once the video-meeting connection is enabled.</p>' : '';
+    : booking && phoneCall
+      ? '<p style="margin:22px 0;padding:13px 15px;background:#fff4ec;border-radius:12px;color:#80513f;font-size:12px;line-height:1.6">Your phone call is scheduled. The CreatorX team will call you at ' + escapeHtml(booking.phone || 'the number you provided') + ' at the scheduled time.</p>'
+      : booking ? '<p style="margin:22px 0;padding:13px 15px;background:#fff4ec;border-radius:12px;color:#80513f;font-size:12px;line-height:1.6">Your time is reserved. The Zoom meeting link will be sent separately once the video-meeting connection is enabled.</p>' : '';
   const html = '<div style="background:#f5f1ec;padding:32px 12px;font-family:Arial,sans-serif;color:#1d1713"><div style="max-width:600px;margin:auto;background:#fff;border-radius:22px;overflow:hidden"><div style="background:#f25623;padding:28px 32px"><div style="font-size:11px;letter-spacing:3px;font-weight:700">CREATORX MEDIA HOUSE</div><h1 style="margin:16px 0 0;font-size:28px;line-height:1.12">' + escapeHtml(heading) + '</h1></div><div style="padding:30px 32px"><p style="font-size:15px;line-height:1.65">' + escapeHtml(intro) + ' ' + escapeHtml(name) + '.</p><table style="width:100%;border-collapse:collapse">' + rows + '</table>' + zoom + '<p style="font-size:12px;color:#8a827b;line-height:1.6;margin-top:24px">Need to change your meeting? Reply to this email and include reference ' + escapeHtml(reference) + '.</p><p style="font-size:13px;font-weight:700;margin-top:26px">CreatorX Media House</p></div></div></div>';
   const text = [
     heading, '', intro, 'Name: ' + name,
     ...details.map(([label, value]) => label + ': ' + value),
-    joinUrl ? 'Zoom: ' + joinUrl : booking ? 'Zoom link: will be sent separately after the video-meeting connection is enabled.' : '',
+    joinUrl ? 'Zoom: ' + joinUrl : booking && phoneCall ? 'Phone call: the CreatorX team will call ' + (booking.phone || 'the number provided') + ' at the scheduled time.' : booking ? 'Zoom link: will be sent separately after the video-meeting connection is enabled.' : '',
     'Reference: ' + reference,
   ].filter(Boolean).join('\n');
   return { subject, html, text };
