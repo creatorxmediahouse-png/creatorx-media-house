@@ -349,8 +349,8 @@ export default function AdminClient() {
                     <div className="cx-admin-person"><strong>{booking.full_name}</strong><span className={'cx-admin-status ' + (booking.status === 'confirmed' && Date.parse(booking.end_at) < Date.now() ? 'completed' : booking.status)}>{booking.status === 'confirmed' && Date.parse(booking.end_at) < Date.now() ? 'completed' : booking.status}</span></div>
                     <a href={'mailto:' + booking.email}>{booking.email}</a>
                     <div className="cx-admin-booking-meta">{dateTime(booking.start_at, booking.timezone)} · {Math.round((Date.parse(booking.end_at) - Date.parse(booking.start_at)) / 60000)} min · {booking.timezone}</div>
-                    <div className="cx-admin-detail-line">{[booking.phone, booking.company, booking.purpose].filter(Boolean).join(' · ') || 'No additional details'}</div>
-                    <div className="cx-admin-integration-line">Zoom: {booking.zoom_status || 'pending'} · Calendar: {booking.calendar_status || 'pending'}</div>
+                    <div className="cx-admin-detail-line">{[booking.phone, booking.company, (booking.purpose || '').replace(/^\[Meeting type: (?:phone|zoom)\]\s*/i, '')].filter(Boolean).join(' · ') || 'No additional details'}</div>
+                    <div className="cx-admin-integration-line">Mode: {/^\[Meeting type: phone\]/i.test(booking.purpose || '') ? 'Phone call' : 'Zoom video meeting'} · Zoom: {booking.zoom_status || 'pending'} · Calendar: {booking.calendar_status || 'pending'}</div>
                   </div>
                   <div className="cx-admin-booking-actions">
                     {booking.zoom_join_url && <a href={booking.zoom_join_url} target="_blank" rel="noreferrer">Zoom ↗</a>}
