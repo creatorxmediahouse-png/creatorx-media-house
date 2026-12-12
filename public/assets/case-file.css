@@ -437,3 +437,65 @@
 /* seamless join with pixel strip above */
 .cxf-scene::before{content:"";position:absolute;left:0;right:0;top:0;height:220px;background:linear-gradient(180deg,#0A0A0B 0%,#0A0A0B 18%,rgba(10,10,11,0) 100%);pointer-events:none;z-index:1;}
 .cxf{margin-top:-1px;}
+
+
+/* Mobile/touch safety: this section becomes a normal document-flow stack.
+   Clear all scroll-driven layering so paper files never remain shaded or offset. */
+@media (max-width: 860px), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  #top #why-creatorx.cxf {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  #top #why-creatorx .cxf-scene {
+    position: static !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  #top #why-creatorx .cxf-rig {
+    position: relative !important;
+    inset: auto !important;
+    left: auto !important;
+    width: 100% !important;
+    transform: none !important;
+  }
+  #top #why-creatorx .cxf-under,
+  #top #why-creatorx .cxf-bar {
+    display: none !important;
+  }
+  #top #why-creatorx .cxf-files {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    display: grid !important;
+    gap: 28px !important;
+    margin-top: 32px !important;
+    pointer-events: auto !important;
+  }
+  #top #why-creatorx .cxf-file {
+    position: relative !important;
+    grid-area: auto !important;
+    visibility: visible !important;
+    transform: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    --shade: 0 !important;
+  }
+  #top #why-creatorx .cxf-file::after {
+    opacity: 0 !important;
+  }
+  #top #why-creatorx .cxf-cover {
+    transform: none !important;
+  }
+  #top #why-creatorx [data-reveal] {
+    animation: none !important;
+    opacity: 1 !important;
+    translate: none !important;
+  }
+  #top #why-creatorx .cxf-bg-orb,
+  #top #why-creatorx .cxf-bg-spin {
+    animation: none !important;
+  }
+}
