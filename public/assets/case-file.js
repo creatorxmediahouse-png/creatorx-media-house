@@ -29,8 +29,31 @@
     return !!(E.scene && E.rig && E.cover && E.filesBox);
   }
 
+  // The desktop animation writes inline transforms, visibility and shade.
+  // Remove those values on touch/small screens so the stacked layout is clean.
+  var staticScene = null;
+  function clearAnimatedStyles() {
+    if (!els() || staticScene === E.scene) return;
+    staticScene = E.scene;
+    E.rig.style.removeProperty('transform');
+    if (E.under) E.under.style.removeProperty('transform');
+    E.cover.style.removeProperty('transform');
+    E.filesBox.style.removeProperty('top');
+    E.files.forEach(function (f) {
+      f.style.removeProperty('transform');
+      f.style.removeProperty('--shade');
+      f.style.removeProperty('visibility');
+      f.style.removeProperty('z-index');
+      f.inert = false;
+    });
+    if (E.hint) E.hint.style.removeProperty('opacity');
+    if (E.railEl) E.railEl.style.removeProperty('opacity');
+  }
+
   function measure() {
-    if (reduce.matches || !els()) return;
+    if (!els()) return;
+    if (reduce.matches) { clearAnimatedStyles(); return; }
+    staticScene = null;
     var V = E.scene.clientHeight - NAV;
     var narrow = window.innerWidth < 600;
     var bar = 24, m = 20;
@@ -58,7 +81,9 @@
   var ticking = false, lastScene = null;
   function render() {
     ticking = false;
-    if (reduce.matches || !els()) return;
+    if (!els()) return;
+    if (reduce.matches) { clearAnimatedStyles(); return; }
+    staticScene = null;
     if (E.scene !== lastScene || G.sC == null) { lastScene = E.scene; measure(); }
     var p = progress();
     var o = ease(seg(p, OPEN)) * (1 - ease(seg(p, CLOSE)));
@@ -94,7 +119,7 @@
 
   function scrollToFile(i) {
     if (!els()) return;
-    if (reduce.matches) { E.files[i] && E.files[i].scrollIntoView({ block: 'center' }); return; }
+    if (reduce.matches) { E.files[i] && E.files[i].scrollIntoView({ block: 'start', behavior: 'auto' }); return; }
     var total = E.section.offsetHeight - E.scene.offsetHeight;
     var top = E.section.getBoundingClientRect().top + window.scrollY;
     window.scrollTo({ top: top + (ENTER[i][1] + 0.01) * total, behavior: 'smooth' });
