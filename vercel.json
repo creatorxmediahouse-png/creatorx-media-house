@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "creatorx-booking-reminders": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/booking/reminders",
+      "requestMethod": "GET",
+      "jitter": 15
+    }
+  }
+}
