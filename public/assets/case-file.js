@@ -1,6 +1,19 @@
 (function () {
-  var reduce = window.matchMedia('(max-width: 860px), (pointer: coarse), (prefers-reduced-motion: reduce)');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var NAV = 112;
+
+  // Keep the pinned composition below the actual mobile navigation instead
+  // of reserving the desktop header height on narrow screens.
+  function navOffset() {
+    if (window.innerWidth > 860) return 112;
+    var nav = document.querySelector('#top .cxnavbar, .cxnavbar');
+    if (!nav) return 64;
+    var rect = nav.getBoundingClientRect();
+    if (rect.bottom > 0 && rect.bottom < window.innerHeight * 0.35) {
+      return Math.ceil(rect.bottom);
+    }
+    return Math.max(56, Math.min(96, nav.offsetHeight || 64));
+  }
   var OPEN = [0.0, 0.12];
   var ENTER = [[0.08, 0.27], [0.27, 0.46], [0.46, 0.65], [0.65, 0.84]];
   var CLOSE = [0.88, 1.0];
@@ -54,6 +67,7 @@
     if (!els()) return;
     if (reduce.matches) { clearAnimatedStyles(); return; }
     staticScene = null;
+    NAV = navOffset();
     var V = E.scene.clientHeight - NAV;
     var narrow = window.innerWidth < 600;
     var bar = 24, m = 20;
