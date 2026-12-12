@@ -139,9 +139,9 @@ export async function PATCH(req: Request) {
             timezone,
             name: String(booking.full_name),
             email: String(booking.email),
-            phone: booking.phone,
-            company: booking.company,
-            purpose: booking.purpose,
+            phone: booking.phone ?? undefined,
+            company: booking.company ?? undefined,
+            purpose: booking.purpose ?? undefined,
             meetingType,
           });
           if (created) {
