@@ -1,6 +1,7 @@
 'use client';
 
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 
 type Slot = { time: string; startAt: string };
 type Day = { date: string; available: boolean; slots: Slot[] };
@@ -14,6 +15,8 @@ type RequestResponse = { ok: boolean; ref?: string; status?: string; error?: str
 function displayDate(iso: string, _timezone: string, format: Intl.DateTimeFormatOptions) {
   return new Intl.DateTimeFormat('en-IN', { timeZone: 'UTC', ...format }).format(new Date(iso + 'T12:00:00Z'));
 }
+function deadlineAfter(milliseconds: number) { return Date.now() + milliseconds; }
+
 function displayTime(iso: string, timezone: string) {
   return new Intl.DateTimeFormat('en-IN', { timeZone: timezone, hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
 }
@@ -40,25 +43,28 @@ export default function BookingClient({ embedded = false }: { embedded?: boolean
   const [requestNote, setRequestNote] = useState('');
   const [requestSubmitting, setRequestSubmitting] = useState(false);
   const [requestResult, setRequestResult] = useState<RequestResponse | null>(null);
-  const [visitorToken, setVisitorToken] = useState('');
+  const visitorTokenRef = useRef('');
   const [holdId, setHoldId] = useState('');
   const [holdDeadline, setHoldDeadline] = useState(0);
   const [holdRemaining, setHoldRemaining] = useState(0);
   const [holding, setHolding] = useState(false);
 
   useEffect(() => { setTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata'); }, []);
-  useEffect(() => {
+  function getVisitorToken() {
+    if (visitorTokenRef.current) return visitorTokenRef.current;
+    let token = '';
     try {
       const key = 'creatorx_booking_visitor_v1';
-      let token = sessionStorage.getItem(key);
+      token = sessionStorage.getItem(key) || '';
       if (!token) { token = crypto.randomUUID(); sessionStorage.setItem(key, token); }
-      setVisitorToken(token);
     } catch {
-      setVisitorToken(crypto.randomUUID());
+      token = crypto.randomUUID();
     }
-  }, []);
+    visitorTokenRef.current = token;
+    return token;
+  }
   useEffect(() => {
-    if (!holdDeadline) { setHoldRemaining(0); return; }
+    if (!holdDeadline) return;
     const tick = () => {
       const seconds = Math.max(0, Math.ceil((holdDeadline - Date.now()) / 1000));
       setHoldRemaining(seconds);
@@ -70,7 +76,6 @@ export default function BookingClient({ embedded = false }: { embedded?: boolean
         setError('Your 15-minute slot reservation has expired. Please choose a time again.');
       }
     };
-    tick();
     const timer = window.setInterval(tick, 1000);
     return () => window.clearInterval(timer);
   }, [holdDeadline]);
@@ -153,6 +158,7 @@ export default function BookingClient({ embedded = false }: { embedded?: boolean
   }, [availability, timezone]);
 
   async function reserveSlot(slot: Slot) {
+    const visitorToken = getVisitorToken();
     if (!visitorToken) { setError('Preparing your secure booking session. Please try again.'); return; }
     setSelectedSlot(slot); setStep(3); setHolding(true); setError('');
     setHoldId(''); setHoldDeadline(0); setHoldRemaining(0);
@@ -166,7 +172,8 @@ export default function BookingClient({ embedded = false }: { embedded?: boolean
       const remainingMs = Math.max(0, Date.parse(body.expiresAt) - Date.parse(body.serverNow));
       if (remainingMs <= 0) throw new Error('That reservation has expired. Please choose another slot.');
       setHoldId(body.holdId);
-      setHoldDeadline(Date.now() + remainingMs);
+      setHoldDeadline(deadlineAfter(remainingMs));
+      setHoldRemaining(Math.ceil(remainingMs / 1000));
     } catch (cause) {
       setSelectedSlot(null); setStep(2);
       setError(cause instanceof Error ? cause.message : 'We could not reserve this time. Please try again.');
@@ -176,6 +183,7 @@ export default function BookingClient({ embedded = false }: { embedded?: boolean
   async function releaseSelectedHold() {
     const currentHoldId = holdId;
     setHoldId(''); setHoldDeadline(0); setHoldRemaining(0);
+    const visitorToken = getVisitorToken();
     if (currentHoldId && visitorToken) {
       await fetch('/api/booking/hold', {
         method: 'DELETE', headers: { 'Content-Type': 'application/json' },
@@ -186,6 +194,7 @@ export default function BookingClient({ embedded = false }: { embedded?: boolean
 
   async function confirmBooking(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const visitorToken = getVisitorToken();
     if (!selectedSlot || !holdId || holdRemaining <= 0 || !visitorToken) {
       setError('Your 15-minute reservation has expired. Please choose a time again.');
       return;
@@ -233,7 +242,7 @@ export default function BookingClient({ embedded = false }: { embedded?: boolean
 
   return (
     <div className={'cx-book-shell' + (embedded ? ' is-embedded' : '')}>
-      {!embedded && <a className="cx-book-back" href="/">← Back to CreatorX</a>}
+      {!embedded && <Link className="cx-book-back" href="/">← Back to CreatorX</Link>}
       {!embedded && (
       <header className="cx-book-intro">
         <div className="cx-book-eyebrow"><span className="cx-book-pulse" /> CREATORX MEDIA HOUSE · LET’S TALK</div>
