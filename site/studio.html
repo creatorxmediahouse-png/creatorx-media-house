@@ -31,7 +31,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "CreatorX Media House", "email": "hello@creatorxmedia.com", "address": {"@type": "PostalAddress", "addressLocality": "Dubai", "addressCountry": "AE"}, "url": "https://www.creatorxmediahouse.com/", "logo": "https://www.creatorxmediahouse.com/assets/icon-512.png", "@id": "https://www.creatorxmediahouse.com/#organization"}</script>
 <script defer src="/vendor/react-18.3.1.min.js"></script>
 <script defer src="/vendor/react-dom-18.3.1.min.js"></script>
-<script defer src="/studio-widgets.js?v=20261212-success-chime-1"></script>
+<script defer src="/studio-widgets.js?v=20261212-hold-reservation-1"></script>
 <script defer src="/support.js"></script>
 
 <!-- SEO CONFIG START -->
@@ -2583,7 +2583,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#F25623&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#F25623&quot;,&quot;#F04E23&quot;,&quot;#0A65E1&quot;,&quot;#F7B708&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;ctaBandSize&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;banner 3:1&quot;,&quot;options&quot;:[&quot;banner 3:1&quot;,&quot;cinema 21:9&quot;,&quot;classic 2.5:1&quot;,&quot;tall 2:1&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;CTA Band&quot;},&quot;ctaCrop&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;fill&quot;,&quot;options&quot;:[&quot;fit (no crop)&quot;,&quot;fill&quot;,&quot;zoom in&quot;,&quot;zoom more&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;CTA Band&quot;},&quot;ctaTextPosition&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;center&quot;,&quot;options&quot;:[&quot;left&quot;,&quot;center&quot;,&quot;right&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;CTA Band&quot;},&quot;ctaImagePosition&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;top&quot;,&quot;options&quot;:[&quot;top&quot;,&quot;upper&quot;,&quot;center&quot;,&quot;lower&quot;,&quot;bottom&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;CTA Band&quot;},&quot;visionSize&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;large&quot;,&quot;options&quot;:[&quot;compact&quot;,&quot;medium&quot;,&quot;large&quot;,&quot;extra large&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Vision Graphic&quot;},&quot;glow&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;normal&quot;,&quot;options&quot;:[&quot;subtle&quot;,&quot;normal&quot;,&quot;intense&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Light &amp; Shadow&quot;},&quot;shadow&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;medium&quot;,&quot;options&quot;:[&quot;soft&quot;,&quot;medium&quot;,&quot;strong&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Light &amp; Shadow&quot;},&quot;showGrid&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Theme&quot;},&quot;hero3dSize&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:100,&quot;min&quot;:50,&quot;max&quot;:200,&quot;step&quot;:5,&quot;unit&quot;:&quot;%&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;3D cube&quot;},&quot;hero3dX&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:0,&quot;min&quot;:-60,&quot;max&quot;:60,&quot;step&quot;:1,&quot;unit&quot;:&quot;%&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;3D cube&quot;},&quot;hero3dY&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:0,&quot;min&quot;:-60,&quot;max&quot;:60,&quot;step&quot;:1,&quot;unit&quot;:&quot;%&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;3D cube&quot;},&quot;hero3dLightColor&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#bfc1c4&quot;,&quot;options&quot;:[&quot;#bfc1c4&quot;,&quot;#ffffff&quot;,&quot;#ffe2c4&quot;,&quot;#F25623&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;3D cube&quot;},&quot;hero3dLightIntensity&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:60,&quot;min&quot;:0,&quot;max&quot;:250,&quot;step&quot;:5,&quot;unit&quot;:&quot;%&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;3D cube&quot;}}">
 class Component extends DCLogic {
-  state = { faq: -1, ti: 0, svc: 0, ri: 0, pi: 0, cSvc: [1], cBud: 1, cSlot: 0, copied: false, fName: '', fEmail: '', fBrief: '', sent: false, showErr: false, ref: '', replyBy: '', askMsg: '', askEmail: '', askState: 'idle', askErr: '', bkStep: 1, bkDay: -1, bkTime: -1, bkName: '', bkEmail: '', bkPhone: '', bkType: 'zoom', bkBookedType: 'zoom', bkBookedPhone: '', bkJoinUrl: '', bkNote: '', bkBusy: false, bkErr: '', bkAvail: null, bkZone: 1, bkCallCategory: 'discovery', bkBriefReference: '', bkHoldId: '', bkHoldBusy: false, bkHoldRemaining: 0, bkBookedRef: '' };
+  state = { faq: -1, ti: 0, svc: 0, ri: 0, pi: 0, cSvc: [1], cBud: 1, cSlot: 0, copied: false, fName: '', fEmail: '', fBrief: '', sent: false, showErr: false, ref: '', replyBy: '', askMsg: '', askEmail: '', askState: 'idle', askErr: '', bkStep: 1, bkDay: -1, bkTime: -1, bkName: '', bkEmail: '', bkPhone: '', bkType: 'zoom', bkBookedType: 'zoom', bkBookedPhone: '', bkJoinUrl: '', bkNote: '', bkBusy: false, bkErr: '', bkAvail: null, bkZone: 1, bkCallCategory: 'discovery', bkBriefReference: '', bkHoldId: '', bkHoldBusy: false, bkHoldRemaining: 0, bkHeldDate: '', bkHeldTime: '', bkHeldSummary: '', bkBookedSummary: '', bkBookedRef: '' };
   bkDayList() {
     const out = []; const d = new Date();
     while (out.length < 15) { d.setDate(d.getDate() + 1); out.push(new Date(d)); }
@@ -2643,6 +2643,14 @@ class Component extends DCLogic {
     }
   }
 
+  bookingSlotSummary(date, time) {
+    const day = new Date(date + 'T12:00:00+04:00');
+    const instant = new Date(date + 'T' + time + ':00+04:00');
+    const dayLabel = day.toLocaleDateString('en-GB', { timeZone: 'Asia/Dubai', weekday: 'short', day: 'numeric', month: 'short' });
+    const timeLabel = instant.toLocaleTimeString('en-US', { timeZone: 'Asia/Dubai', hour: 'numeric', minute: '2-digit', hour12: true }).toLowerCase();
+    return dayLabel + ' · ' + timeLabel + ' Dubai';
+  }
+
   bookingVisitorToken() {
     try {
       const key = 'creatorx_booking_visitor_v1';
@@ -2667,10 +2675,11 @@ class Component extends DCLogic {
 
   startBookingHoldCountdown(expiresAt, serverNow) {
     this.clearBookingHoldTimer();
-    const deadline = Date.now() + Math.max(0, Date.parse(expiresAt) - Date.parse(serverNow));
+    const monotonicNow = () => window.performance && typeof window.performance.now === 'function' ? window.performance.now() : Date.now();
+    const deadline = monotonicNow() + Math.max(0, Date.parse(expiresAt) - Date.parse(serverNow));
     this._bkHoldDeadline = deadline;
     const tick = () => {
-      const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      const seconds = Math.max(0, Math.ceil((deadline - monotonicNow()) / 1000));
       this.setState({ bkHoldRemaining: seconds });
       if (seconds <= 0) {
         this.clearBookingHoldTimer();
@@ -2706,7 +2715,10 @@ class Component extends DCLogic {
         this.bkLoad();
         return;
       }
-      this.setState({ bkHoldId: body.holdId, bkHoldBusy: false, bkErr: '' });
+      this.setState({
+        bkHoldId: body.holdId, bkHoldBusy: false, bkErr: '',
+        bkHeldDate: date, bkHeldTime: time, bkHeldSummary: this.bookingSlotSummary(date, time),
+      });
       this.startBookingHoldCountdown(body.expiresAt, body.serverNow);
     } catch (error) {
       this.setState({
@@ -2720,7 +2732,10 @@ class Component extends DCLogic {
     this.clearBookingHoldTimer();
     const holdId = this.state.bkHoldId;
     const visitorToken = this.bookingVisitorToken();
-    this.setState({ bkHoldId: '', bkHoldBusy: false, bkHoldRemaining: 0 });
+    this.setState({
+      bkHoldId: '', bkHoldBusy: false, bkHoldRemaining: 0,
+      bkHeldDate: '', bkHeldTime: '', bkHeldSummary: '',
+    });
     if (holdId) {
       fetch('/api/booking/hold', {
         method: 'DELETE',
@@ -2728,6 +2743,57 @@ class Component extends DCLogic {
         body: JSON.stringify({ visitorToken, holdId }),
       }).catch(() => {});
     }
+  }
+
+  async restoreBookingHold() {
+    if (this._bkRestorePromise) return this._bkRestorePromise;
+    this._bkRestorePromise = (async () => {
+      try {
+        const visitorToken = this.bookingVisitorToken();
+        const response = await fetch('/api/booking/hold?visitorToken=' + encodeURIComponent(visitorToken), { cache: 'no-store' });
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok || !body.ok || !body.hold) return;
+        const hold = body.hold;
+        if (!hold.start_at) return;
+        const instant = new Date(hold.start_at);
+        const dateParts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Dubai', year: 'numeric', month: '2-digit', day: '2-digit',
+        }).formatToParts(instant).map(part => [part.type, part.value]));
+        const date = dateParts.year + '-' + dateParts.month + '-' + dateParts.day;
+        const time = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Dubai', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+        }).format(instant);
+        const summary = this.bookingSlotSummary(date, time);
+
+        if (hold.status === 'active' && hold.hold_id && hold.expires_at && hold.server_now) {
+          const dayIndex = this.bkDayList().findIndex(day => this.bkKey(day) === date);
+          this.setState({
+            bkDay: dayIndex, bkTime: -1, bkStep: 3, bkHoldId: hold.hold_id,
+            bkHoldBusy: false, bkHeldDate: date, bkHeldTime: time, bkHeldSummary: summary, bkErr: '',
+          });
+          this.startBookingHoldCountdown(hold.expires_at, hold.server_now);
+          return;
+        }
+
+        if (hold.status === 'converted' && ['pending', 'confirmed'].includes(hold.booking_status)) {
+          this.clearBookingHoldTimer();
+          this.setState({
+            bkStep: 4, bkHoldId: '', bkHoldBusy: false, bkHoldRemaining: 0,
+            bkHeldDate: '', bkHeldTime: '', bkHeldSummary: '',
+            bkBookedSummary: summary, bkBookedRef: hold.booking_reference || '',
+            bkBookedType: hold.meeting_type === 'phone' ? 'phone' : 'zoom',
+            bkBookedPhone: hold.phone || '',
+            bkCallCategory: hold.call_category || 'discovery',
+            bkBriefReference: hold.brief_reference || '',
+          });
+        }
+      } catch (error) {
+        // The booking page remains usable; a failed restore never creates a new reservation.
+      } finally {
+        this._bkRestorePromise = null;
+      }
+    })();
+    return this._bkRestorePromise;
   }
 
   async bkLoad() {
@@ -2749,6 +2815,58 @@ class Component extends DCLogic {
       this._bkLoading = false;
     }
   }
+  async refreshBookingAvailability() {
+    if (this._bkAvailabilityRefreshing) return;
+    this._bkAvailabilityRefreshing = true;
+    try {
+      const days = this.bkDayList();
+      const response = await fetch('/api/booking/availability?from=' + this.bkKey(days[0]) + '&to=' + this.bkKey(days[days.length - 1]) + '&timezone=Asia%2FDubai', { cache: 'no-store' });
+      const body = await response.json().catch(() => ({}));
+      if (response.ok && body.ok && body.slots && typeof body.slots === 'object') {
+        const next = JSON.stringify(body.slots);
+        const current = JSON.stringify(this.state.bkAvail || {});
+        if (next !== current) this.setState({ bkAvail: body.slots, bkUnavailable: false });
+        this._bkLoaded = true;
+      }
+    } catch (error) {
+      // Keep the last server-verified availability while the network is unavailable.
+    } finally {
+      this._bkAvailabilityRefreshing = false;
+    }
+  }
+
+  startBookingAvailabilitySync() {
+    if (this._bkAvailabilityTimer) return;
+    this._bkAvailabilityTimer = setInterval(() => this.refreshBookingAvailability(), 5000);
+    this._bkWindowFocusHandler = () => {
+      if (!document.hidden) this.refreshBookingAvailability();
+    };
+    window.addEventListener('focus', this._bkWindowFocusHandler);
+  }
+
+  async connectBookingRealtime() {
+    if (this._bkRealtimeStarted) return;
+    this._bkRealtimeStarted = true;
+    try {
+      const configResponse = await fetch('/api/booking/realtime-config', { cache: 'no-store' });
+      const config = await configResponse.json().catch(() => ({}));
+      if (!configResponse.ok || !config.ok || !config.url || !config.key) return;
+      const realtimeModule = await import('https://esm.sh/@supabase/supabase-js@2');
+      const client = realtimeModule.createClient(config.url, config.key, {
+        auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
+      });
+      this._bkSupabase = client;
+      this._bkRealtimeChannel = client
+        .channel('creatorx-public-booking-availability')
+        .on('postgres_changes', {
+          event: '*', schema: 'public', table: 'booking_availability_events',
+        }, () => this.refreshBookingAvailability())
+        .subscribe();
+    } catch (error) {
+      // Polling remains active as a safe fallback if Realtime is unavailable.
+    }
+  }
+
   bkSlots(key) { const a = this.state.bkAvail; return a && Array.isArray(a[key]) ? a[key].filter((t) => typeof t === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t)) : []; }
   clockRef = (el) => {
     this._clock = el; if (this._clkInt) clearInterval(this._clkInt);
@@ -2994,7 +3112,13 @@ class Component extends DCLogic {
     const contact = this._root.querySelector('#contact');
     if (contact) {
       const observer = new IntersectionObserver(([entry]) => {
-        if (entry.isIntersecting) { observer.disconnect(); this.bkLoad(); }
+        if (entry.isIntersecting) {
+          observer.disconnect();
+          this.bkLoad();
+          this.restoreBookingHold();
+          this.startBookingAvailabilitySync();
+          this.connectBookingRealtime();
+        }
       }, { rootMargin: '500px' });
       observer.observe(contact);
     }
@@ -3676,6 +3800,10 @@ class Component extends DCLogic {
 
   componentWillUnmount() {
     this.clearBookingHoldTimer();
+    if (this._bkAvailabilityTimer) clearInterval(this._bkAvailabilityTimer);
+    this._bkAvailabilityTimer = null;
+    if (this._bkWindowFocusHandler) window.removeEventListener('focus', this._bkWindowFocusHandler);
+    if (this._bkSupabase && this._bkRealtimeChannel) this._bkSupabase.removeChannel(this._bkRealtimeChannel).catch(() => {});
     this._motionObserver?.disconnect();
     this._proofObserver?.disconnect();
     this._globeObserver?.disconnect();
@@ -3836,7 +3964,7 @@ class Component extends DCLogic {
           bkZoneLabel: zone[0] + ' time (' + zone[2] + ')',
           bkTimes: ALL.map((t0) => { const c = conv(t0); const free = times.includes(t0); const night = c.ih >= 4 && c.ih < 10; const ok = free && !night; const i = times.indexOf(t0); return { t: c.t, s: ok ? (zi ? c.dubai + ' Dubai' : 'Free') : (night ? 'Not available' : 'Booked'), op: ok ? '1' : '0.38', cur: ok ? 'pointer' : 'not-allowed', pick: () => { if (ok) this.setState({ bkTime: i, bkStep: 3, bkErr: '', bkHoldBusy: true }, () => this.holdBookingSlot(key, t0)); },
             bg: ok && st.bkTime === i ? '#160b03' : 'rgba(255,255,255,0.85)', bd: ok && st.bkTime === i ? '#160b03' : 'rgba(22,11,3,0.12)', fg: ok && st.bkTime === i ? '#F5F4F2' : '#160b03', sub: ok && st.bkTime === i ? '#F25623' : 'rgba(22,11,3,0.6)' }; }),
-          bkLocal: local, bkSummary: sum,
+          bkLocal: local, bkSummary: st.bkHeldSummary || st.bkBookedSummary || sum,
           bkName: st.bkName, bkEmail: st.bkEmail, bkNote: st.bkNote,
           bkOnName: (e) => this.setState({ bkName: e.target.value, bkErr: '' }),
           bkOnEmail: (e) => this.setState({ bkEmail: e.target.value, bkErr: '' }),
@@ -3844,12 +3972,28 @@ class Component extends DCLogic {
           bkOnPhone: (e) => this.setState({ bkPhone: e.target.value, bkErr: '' }),
           bkPickZoom: () => this.setState({ bkType: 'zoom', bkErr: '' }),
           bkPickPhone: () => this.setState({ bkType: 'phone', bkErr: '' }),
-          bkBack: () => this.setState({ bkStep: Math.max(1, st.bkStep - 1) }),
-          bkReset: () => { this.releaseBookingHold(); this.setState({ bkStep: 1, bkDay: -1, bkTime: -1, bkNote: '', bkCallCategory: 'discovery', bkBriefReference: '', bkBookedRef: '' }); },
+          bkBack: () => {
+            if (st.bkStep === 3) {
+              this.releaseBookingHold();
+              this.setState({ bkStep: 2, bkTime: -1 });
+              this._bkLoaded = false;
+              this.refreshBookingAvailability();
+            } else this.setState({ bkStep: Math.max(1, st.bkStep - 1) });
+          },
+          bkReset: () => {
+            this.releaseBookingHold();
+            this.setState({
+              bkStep: 1, bkDay: -1, bkTime: -1, bkNote: '', bkCallCategory: 'discovery',
+              bkBriefReference: '', bkBookedRef: '', bkBookedSummary: '', bkHeldDate: '',
+              bkHeldTime: '', bkHeldSummary: '',
+            });
+            this._bkLoaded = false;
+            this.refreshBookingAvailability();
+          },
           bkBtn: st.bkBusy ? 'Submitting…' : 'Submit call request',
           bkErr: !!st.bkErr, bkErrText: st.bkErr,
           bkConfirm: async () => {
-            if (!key || !times[st.bkTime] || !st.bkHoldId || st.bkHoldRemaining <= 0) {
+            if (!st.bkHeldDate || !st.bkHeldTime || !st.bkHoldId || st.bkHoldRemaining <= 0) {
               this.setState({ bkErr: 'Your time reservation has expired. Choose a time again.' });
               return;
             }
@@ -3886,6 +4030,8 @@ class Component extends DCLogic {
               this.setState({
                 bkBusy: false, bkStep: 4, bkBookedType: st.bkType,
                 bkBookedPhone: st.bkPhone, bkJoinUrl: '', bkBookedRef: j.ref || '',
+                bkBookedSummary: st.bkHeldSummary || this.bookingSlotSummary(st.bkHeldDate, st.bkHeldTime),
+                bkHeldDate: '', bkHeldTime: '', bkHeldSummary: '',
                 bkHoldId: '', bkHoldRemaining: 0,
               });
               this.playSuccessSound('meeting');
@@ -3963,6 +4109,7 @@ class Component extends DCLogic {
               bkStep: 1, bkDay: -1, bkTime: -1, bkName: (st.fName || '').trim(),
               bkEmail: (st.fEmail || '').trim(), bkPhone: '', bkType: 'zoom',
               bkNote: bookingContext, bkErr: '', bkBookedType: 'zoom', bkBookedPhone: '', bkJoinUrl: '',
+              bkBookedSummary: '', bkHeldDate: '', bkHeldTime: '', bkHeldSummary: '', bkHoldId: '', bkHoldRemaining: 0,
               bkCallCategory: 'brief_discussion', bkBriefReference: st.ref || '', bkBookedRef: '',
               bkHoldId: '', bkHoldBusy: false, bkHoldRemaining: 0,
             });
