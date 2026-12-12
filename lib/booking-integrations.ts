@@ -1,6 +1,14 @@
 type ZoomMeeting = { id: string; joinUrl: string; startUrl: string };
 type GoogleEvent = { id: string };
 
+export function bookingMeetingType(purpose?: string | null): 'phone' | 'zoom' {
+  return /^\s*\[Meeting type: phone\](?:\s|$)/i.test(purpose || '') ? 'phone' : 'zoom';
+}
+
+export function bookingPurposeText(purpose?: string | null): string {
+  return (purpose || '').replace(/^\s*\[Meeting type: (?:phone|zoom)\]\s*/i, '').trim();
+}
+
 const zoomConfig = () => Boolean(
   process.env.ZOOM_ACCOUNT_ID && process.env.ZOOM_CLIENT_ID
   && process.env.ZOOM_CLIENT_SECRET,
@@ -127,7 +135,7 @@ export async function getGoogleBusy(startAt: string, endAt: string): Promise<Arr
 }
 
 export async function createGoogleEvent(input: {
-  startAt: string; endAt: string; timezone: string; name: string; email: string; phone?: string; company?: string; purpose?: string;
+  startAt: string; endAt: string; timezone: string; name: string; email: string; phone?: string; company?: string; purpose?: string; meetingType?: 'phone' | 'zoom';
 }): Promise<GoogleEvent | null> {
   const token = await googleAccessToken();
   if (!token) return null;
@@ -136,13 +144,16 @@ export async function createGoogleEvent(input: {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      summary: 'CreatorX Media House — Discovery Call',
+      summary: input.meetingType === 'phone'
+        ? 'CreatorX Media House — Phone Call'
+        : 'CreatorX Media House — Discovery Call',
       description: [
+        'Meeting type: ' + (input.meetingType === 'phone' ? 'Phone call' : 'Zoom video meeting'),
         'Customer: ' + input.name,
         'Email: ' + input.email,
         input.phone ? 'Phone: ' + input.phone : '',
         input.company ? 'Company: ' + input.company : '',
-        input.purpose ? 'Purpose: ' + input.purpose : '',
+        input.purpose ? 'Purpose: ' + bookingPurposeText(input.purpose) : '',
       ].filter(Boolean).join('\n'),
       start: { dateTime: input.startAt, timeZone: input.timezone },
       end: { dateTime: input.endAt, timeZone: input.timezone },
