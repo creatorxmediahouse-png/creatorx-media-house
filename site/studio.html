@@ -3177,80 +3177,120 @@ class Component extends DCLogic {
 
   setupSound() {
     if (!this._root || this._snd) return;
-    const btns = Array.from(this._root.querySelectorAll('.cxsnd')); if (!btns.length) return; this._snd = true;
+    const btns = Array.from(this._root.querySelectorAll('.cxsnd'));
+    if (!btns.length) return;
+    this._snd = true;
+
+    const hoverCapable = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const setUI = (b, on) => {
+      if (!b) return;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.setAttribute('aria-label', on ? 'Mute sound' : 'Turn sound on');
+      b.style.background = on ? '#F25623' : 'rgba(14,13,12,0.55)';
+      b.style.borderColor = on ? '#F25623' : 'rgba(255,255,255,0.22)';
+      b.style.color = on ? '#160b03' : '#F5F4F2';
+      const ic = b.querySelector('.cxsndic');
+      if (ic) ic.style.background = on ? 'rgba(22,11,3,0.18)' : 'rgba(255,255,255,0.12)';
+      const t = b.querySelector('.cxsndt');
+      if (t) t.textContent = on ? 'Sound on' : 'Tap for sound';
+      const x = b.querySelector('.cxsndx'), w = b.querySelector('.cxsndw');
+      if (x) x.style.display = on ? 'none' : '';
+      if (w) w.style.display = on ? '' : 'none';
+    };
+    const vidOf = (b) => {
+      const card = b.closest('.cxwork') || b.parentElement;
+      return card ? card.querySelector('video.cxwv') : null;
+    };
+
     this._root.querySelectorAll('video.cxwv').forEach((v) => {
-      const card = v.closest('.cxwork'); const sb = card && card.querySelector('.cxsnd');
+      const card = v.closest('.cxwork');
+      const sb = card && card.querySelector('.cxsnd');
       const attachVideo = () => {
-        if (!v.hasAttribute('src')) { v.poster = v.dataset.poster; v.src = v.dataset.src; }
+        if (!v.hasAttribute('src') && v.dataset.src) {
+          v.poster = v.dataset.poster || '';
+          v.src = v.dataset.src;
+        }
       };
-      if (this._compact) {
-        if (!sb) return;
-        const label = sb.querySelector('.cxsndt');
-        const update = playing => {
-          card.classList.toggle('cx-playing', playing);
-          v.controls = playing;
-          sb.setAttribute('aria-pressed', String(playing));
-          sb.setAttribute('aria-label', playing ? 'Close video' : 'Play video');
-          label.textContent = playing ? 'Close video' : 'Play video';
-        };
-        update(false);
-        v.removeAttribute('aria-hidden');
-        v.parentElement.removeAttribute('aria-hidden');
-        const close = () => {
-          v.pause();
-          update(false);
-          if (this._closeActiveVideo === close) this._closeActiveVideo = null;
-        };
-        sb.addEventListener('click', () => {
-          if (card.classList.contains('cx-playing')) { close(); return; }
-          this._closeActiveVideo?.();
-          this._closeActiveVideo = close;
-          attachVideo();
-          v.muted = false;
-          update(true);
-          v.play().catch(() => { if (this._closeActiveVideo === close) close(); });
-        });
-        v.addEventListener('ended', close);
-        const io = new IntersectionObserver(([entry]) => {
-          if (!entry.isIntersecting && this._closeActiveVideo === close) close();
-        });
-        io.observe(card);
+      const forceMuted = () => {
+        v.muted = true;
+        v.defaultMuted = true;
+        v.setAttribute('muted', '');
+      };
+
+      // Touch devices never open a project or start a preview by tapping.
+      // Their cards remain image-only; previews are reserved for a real hover pointer.
+      if (!hoverCapable) {
+        if (sb) sb.hidden = true;
+        v.pause();
+        v.autoplay = false;
+        v.removeAttribute('autoplay');
         return;
       }
-      if (v.dataset.once) {
-        v.loop = false;
-        v.addEventListener('ended', () => { v.style.opacity = '0'; if (sb) sb.style.display = 'none'; });
+      if (sb) sb.hidden = false;
+
+      v.loop = !v.dataset.once;
+      v.autoplay = false;
+      v.removeAttribute('autoplay');
+      forceMuted();
+      v.pause();
+      if (sb) setUI(sb, false);
+
+      const playPreview = () => {
+        attachVideo();
+        forceMuted();
+        if (sb) setUI(sb, false);
+        try { v.currentTime = 0; } catch (_) {}
+        const play = v.play();
+        if (play && play.catch) play.catch(() => {});
+      };
+      const stopPreview = () => {
+        if (!v.paused) v.pause();
+        try { v.currentTime = 0; } catch (_) {}
+        forceMuted();
+        if (sb) setUI(sb, false);
+      };
+
+      if (card) {
+        card.addEventListener('pointerenter', (event) => {
+          if (event.pointerType && event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+          playPreview();
+        });
+        card.addEventListener('pointerleave', stopPreview);
+        card.addEventListener('focusin', playPreview);
+        card.addEventListener('focusout', (event) => {
+          if (!card.contains(event.relatedTarget)) stopPreview();
+        });
       }
-      const force = () => { v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); };
-      force(); v.addEventListener('loadedmetadata', force, { once: true });
-      v.removeAttribute('autoplay'); v.autoplay = false; v.pause();
-      const go = () => { attachVideo(); if (v.dataset.once && (v.ended || v.style.opacity === '0')) { v.currentTime = 0; v.style.opacity = ''; if (sb) sb.style.display = ''; } const p = v.play(); if (p && p.catch) p.catch(() => { const retry = () => { if (v._cxVis) { const q = v.play(); if (q && q.catch) q.catch(() => {}); } }; ['pointerdown','touchstart','keydown','scroll'].forEach((e) => window.addEventListener(e, retry, { once: true, passive: true })); }); };
-      const io = new IntersectionObserver((ents) => ents.forEach((en) => { v._cxVis = en.isIntersecting; if (en.isIntersecting) go(); else if (!v.paused) v.pause(); }), { threshold: 0.45 });
-      io.observe(card || v);
     });
-    const setUI = (b, on) => {
-      b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', on ? 'Mute sound' : 'Turn sound on');
-      b.style.background = on ? '#F25623' : 'rgba(14,13,12,0.55)'; b.style.borderColor = on ? '#F25623' : 'rgba(255,255,255,0.22)'; b.style.color = on ? '#160b03' : '#F5F4F2';
-      const ic = b.querySelector('.cxsndic'); if (ic) ic.style.background = on ? 'rgba(22,11,3,0.18)' : 'rgba(255,255,255,0.12)';
-      const t = b.querySelector('.cxsndt'); if (t) t.textContent = on ? 'Sound on' : 'Tap for sound';
-      const x = b.querySelector('.cxsndx'), w = b.querySelector('.cxsndw'); if (x) x.style.display = on ? 'none' : ''; if (w) w.style.display = on ? '' : 'none';
-    };
-    const vidOf = (b) => { const card = b.closest('.cxwork') || b.parentElement; return card ? card.querySelector('video.cxwv') : null; };
+
     btns.forEach((b) => {
-      const v = vidOf(b); if (v) { v.muted = true; v.loop = !v.dataset.once; }
-      if (this._compact) return;
+      const v = vidOf(b);
+      if (v) { v.muted = true; v.loop = !v.dataset.once; }
+      if (!hoverCapable) return;
       setUI(b, false);
-      b.addEventListener('click', (ev) => {
-        ev.preventDefault(); ev.stopPropagation();
-        const vid = vidOf(b); if (!vid) return;
-        const turnOn = vid.muted;
-        btns.forEach((o) => { const ov = vidOf(o); if (ov && ov !== vid) { ov.muted = true; setUI(o, false); } });
-        vid.muted = !turnOn; if (turnOn) { vid.volume = 0.8; const p = vid.play(); if (p && p.catch) p.catch(() => {}); }
+      b.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const video = vidOf(b);
+        if (!video) return;
+        const turnOn = video.muted;
+        btns.forEach((other) => {
+          const otherVideo = vidOf(other);
+          if (otherVideo && otherVideo !== video) {
+            otherVideo.muted = true;
+            setUI(other, false);
+          }
+        });
+        video.muted = !turnOn;
+        if (turnOn) {
+          video.volume = 0.8;
+          const play = video.play();
+          if (play && play.catch) play.catch(() => {});
+        }
         setUI(b, turnOn);
       });
     });
   }
-
   setupNumSpot() {
     this.setupSound();
     this.setupOrbit();
