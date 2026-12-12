@@ -492,185 +492,161 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-to
 }
 
 
-#top #work .cxwork-toggle { display: none; }
 
-/* ===== Mobile work case files: image first, details on intentional tap ===== */
-@media (max-width: 860px), (pointer: coarse) {
+
+/* ===== Netflix-style project cards: thumbnail first, reveal on mouse hover ===== */
+@media (hover: hover) and (pointer: fine) {
   #top #work .cxwork-card {
-    isolation: isolate !important;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition: min-height .55s cubic-bezier(.22,.61,.36,1), border-radius .35s ease;
+    position: relative;
+    z-index: 0;
+    transform: translateZ(0) scale(1);
+    transform-origin: center center;
+    transition:
+      transform .62s cubic-bezier(.2,.75,.18,1),
+      box-shadow .5s ease,
+      border-color .5s ease !important;
   }
 
-  /* Keep the actual project photography visible while each case is closed. */
-  #top #work .cxwork-card:not(.cx-details-open) .cxwork-backdrop {
-    background: linear-gradient(
-      180deg,
-      rgba(14,13,12,.06) 0%,
-      rgba(14,13,12,.08) 52%,
-      rgba(14,13,12,.30) 100%
-    ) !important;
+  #top #work .cxwork-card:hover,
+  #top #work .cxwork-card:focus-within {
+    z-index: 40 !important;
+    transform: translateZ(0) scale(1.045);
+    box-shadow: 0 28px 70px -24px rgba(0,0,0,.72) !important;
+    border-color: rgba(255,255,255,.3) !important;
   }
 
-  #top #work .cxwork-category {
-    top: 16px !important;
-    right: 16px !important;
-    z-index: 5 !important;
-    max-width: calc(100% - 32px);
-    padding: 8px 11px;
-    border: 1px solid rgba(255,255,255,.2);
-    border-radius: 999px;
-    background: rgba(10,10,11,.55);
-    color: rgba(255,255,255,.88) !important;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    font-size: 9px !important;
-    letter-spacing: .12em !important;
-    white-space: nowrap;
-  }
-
-  /* The cinematic copy panel is intentionally hidden until the card is opened. */
+  /* The thumbnail remains the only visible content until hover. */
   #top #work .cxwork-copy {
     position: absolute !important;
     left: 0 !important;
     right: 0 !important;
-    bottom: 58px !important;
+    bottom: 0 !important;
     z-index: 4 !important;
     width: 100% !important;
     max-width: none !important;
-    box-sizing: border-box;
-    padding: 30px 22px 14px !important;
-    border-radius: 0 0 24px 24px;
+    box-sizing: border-box !important;
+    padding: clamp(24px, 3vw, 38px) clamp(20px, 2.8vw, 34px) 28px !important;
     background: linear-gradient(
       180deg,
-      rgba(10,9,8,0) 0%,
-      rgba(10,9,8,.68) 24%,
-      rgba(10,9,8,.94) 100%
+      rgba(8,8,9,0) 0%,
+      rgba(8,8,9,.34) 18%,
+      rgba(8,8,9,.88) 52%,
+      rgba(8,8,9,.97) 100%
     );
     opacity: 0;
     visibility: hidden;
-    transform: translate3d(0,24px,0);
-    transform-origin: bottom;
+    transform: translate3d(0,28px,0);
     transition:
       opacity .38s ease,
-      transform .58s cubic-bezier(.22,.61,.36,1),
-      visibility .38s ease;
+      transform .58s cubic-bezier(.2,.75,.18,1),
+      visibility 0s linear .58s;
     pointer-events: none !important;
   }
 
-  #top #work .cxwork-card.cx-details-open .cxwork-copy {
+  #top #work .cxwork-card:hover .cxwork-copy,
+  #top #work .cxwork-card:focus-within .cxwork-copy {
     opacity: 1;
     visibility: visible;
     transform: translate3d(0,0,0);
+    transition-delay: 0s;
   }
 
   #top #work .cxwork-copy > * {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translate3d(0,14px,0);
+    transition:
+      opacity .35s ease,
+      transform .48s cubic-bezier(.2,.75,.18,1);
   }
-  #top #work .cxwork-card.cx-details-open .cxwork-copy > * {
-    animation: cxWorkDetailIn .48s cubic-bezier(.22,.61,.36,1) both;
+  #top #work .cxwork-card:hover .cxwork-copy > *,
+  #top #work .cxwork-card:focus-within .cxwork-copy > * {
+    opacity: 1;
+    transform: translate3d(0,0,0);
   }
-  #top #work .cxwork-card.cx-details-open .cxwork-copy > *:nth-child(1) { animation-delay: .08s; }
-  #top #work .cxwork-card.cx-details-open .cxwork-copy > *:nth-child(2) { animation-delay: .15s; }
-  #top #work .cxwork-card.cx-details-open .cxwork-copy > *:nth-child(3) { animation-delay: .22s; }
-  #top #work .cxwork-card.cx-details-open .cxwork-copy > *:nth-child(4) { animation-delay: .29s; }
+  #top #work .cxwork-copy > *:nth-child(1) { transition-delay: .07s; }
+  #top #work .cxwork-copy > *:nth-child(2) { transition-delay: .13s; }
+  #top #work .cxwork-copy > *:nth-child(3) { transition-delay: .19s; }
+  #top #work .cxwork-copy > *:nth-child(4) { transition-delay: .25s; }
 
-  @keyframes cxWorkDetailIn {
-    from { opacity: 0; transform: translateY(14px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  #top #work .cxwork-card.cx-details-open {
-    aspect-ratio: auto !important;
-    min-height: 480px !important;
-    border-radius: 22px !important;
-  }
-  #top #work .cxwork-card.cx-details-open .cxwork-backdrop {
-    background: linear-gradient(
-      180deg,
-      rgba(14,13,12,.08) 0%,
-      rgba(14,13,12,.18) 34%,
-      rgba(10,9,8,.94) 100%
-    ) !important;
+  #top #work .cxwork-category,
+  #top #work .cxwork-index,
+  #top #work .cxwork-card .cxsnd {
+    opacity: 0;
+    visibility: hidden;
+    transform: translate3d(0,10px,0);
+    transition:
+      opacity .32s ease,
+      transform .45s cubic-bezier(.2,.75,.18,1),
+      visibility 0s linear .45s;
   }
 
-  #top #work .cxwork-toggle {
-    position: absolute;
-    left: 20px;
-    bottom: 16px;
-    z-index: 8;
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 46px;
-    padding: 7px 9px 7px 16px;
-    border: 1px solid rgba(255,255,255,.26);
-    border-radius: 999px;
-    background: rgba(12,11,10,.76);
-    color: #F5F4F2;
-    box-shadow: 0 12px 28px -12px rgba(0,0,0,.85);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    font: 700 10px/1 'Space Grotesk',sans-serif;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    cursor: pointer;
-    touch-action: manipulation;
-    transition: background .25s ease, border-color .25s ease, transform .25s ease;
+  #top #work .cxwork-card:hover .cxwork-category,
+  #top #work .cxwork-card:hover .cxwork-index,
+  #top #work .cxwork-card:hover .cxsnd,
+  #top #work .cxwork-card:focus-within .cxwork-category,
+  #top #work .cxwork-card:focus-within .cxwork-index,
+  #top #work .cxwork-card:focus-within .cxsnd {
+    opacity: 1;
+    visibility: visible;
+    transform: translate3d(0,0,0);
+    transition-delay: .1s;
   }
-  #top #work .cxwork-toggle svg {
-    width: 30px;
-    height: 30px;
-    padding: 7px;
-    box-sizing: border-box;
-    border-radius: 50%;
-    background: #F25623;
-    color: #141210;
-    transition: transform .35s cubic-bezier(.22,.61,.36,1);
+  #top #work .cxwork-card .cxsnd {
+    pointer-events: none;
   }
-  #top #work .cxwork-toggle:active { transform: scale(.97); }
-  #top #work .cxwork-card.cx-details-open .cxwork-toggle {
-    background: rgba(242,86,35,.16);
-    border-color: rgba(242,86,35,.68);
-  }
-  #top #work .cxwork-card.cx-details-open .cxwork-toggle svg {
-    transform: rotate(135deg);
+  #top #work .cxwork-card:hover .cxsnd,
+  #top #work .cxwork-card:focus-within .cxsnd {
+    pointer-events: auto;
   }
 
-  #top #work .cxwork-card:not(.cx-details-open) .cxwork-backdrop,
-  #top #work .cxwork-card:not(.cx-details-open) .cxwork-card img {
+  #top #work .cxwork-backdrop {
+    opacity: .22;
+    transition: opacity .58s ease;
+  }
+  #top #work .cxwork-card:hover .cxwork-backdrop,
+  #top #work .cxwork-card:focus-within .cxwork-backdrop {
+    opacity: .9;
+  }
+
+  #top #work .cxwork-card img {
+    transform: scale(1);
+    transition: transform 1s cubic-bezier(.2,.75,.18,1);
+    animation-play-state: paused;
+  }
+  #top #work .cxwork-card:hover img,
+  #top #work .cxwork-card:focus-within img {
+    transform: scale(1.065);
+    animation-play-state: running;
+  }
+  #top #work .cxwork-card > div[aria-hidden="true"] > div[style*="animation:cxkb"] {
     animation-play-state: paused !important;
+    transition: transform 1s cubic-bezier(.2,.75,.18,1);
   }
-  #top #work .cxwork-card.cx-details-open img {
+  #top #work .cxwork-card:hover > div[aria-hidden="true"] > div[style*="animation:cxkb"],
+  #top #work .cxwork-card:focus-within > div[aria-hidden="true"] > div[style*="animation:cxkb"] {
     animation-play-state: running !important;
+    transform: scale(1.065);
   }
 }
 
-@media (max-width: 560px) {
-  #top #work .cxwork-card.cx-details-open {
-    min-height: 500px !important;
-  }
-  #top #work .cxwork-copy h3 {
-    font-size: clamp(23px, 6.2vw, 30px) !important;
-    line-height: 1.04 !important;
-  }
-  #top #work .cxwork-copy p {
-    font-size: 14px !important;
-    line-height: 1.58 !important;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
+/* Touch devices have no hover state: keep the project cards as clean thumbnails. */
+@media (hover: none), (pointer: coarse) {
   #top #work .cxwork-copy,
-  #top #work .cxwork-toggle,
-  #top #work .cxwork-toggle svg {
-    transition-duration: .01ms !important;
+  #top #work .cxwork-category,
+  #top #work .cxwork-index,
+  #top #work .cxwork-card .cxsnd {
+    display: none !important;
   }
-  #top #work .cxwork-card.cx-details-open .cxwork-copy > * {
+  #top #work .cxwork-card {
+    transform: none !important;
+    cursor: default !important;
+    box-shadow: none;
+  }
+  #top #work .cxwork-backdrop {
+    opacity: .2 !important;
+  }
+  #top #work .cxwork-card img {
     animation: none !important;
-    opacity: 1 !important;
     transform: none !important;
   }
 }
