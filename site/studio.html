@@ -31,7 +31,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "CreatorX Media House", "email": "hello@creatorxmedia.com", "address": {"@type": "PostalAddress", "addressLocality": "Dubai", "addressCountry": "AE"}, "url": "https://www.creatorxmediahouse.com/", "logo": "https://www.creatorxmediahouse.com/assets/icon-512.png", "@id": "https://www.creatorxmediahouse.com/#organization"}</script>
 <script defer src="/vendor/react-18.3.1.min.js"></script>
 <script defer src="/vendor/react-dom-18.3.1.min.js"></script>
-<script defer src="/studio-widgets.js?v=20261212-brief-booking-2"></script>
+<script defer src="/studio-widgets.js?v=20261212-success-chime-1"></script>
 <script defer src="/support.js"></script>
 
 <!-- SEO CONFIG START -->
@@ -2588,6 +2588,59 @@ class Component extends DCLogic {
     return out;
   }
   bkKey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+  unlockSuccessAudio() {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!this._successAudioContext) this._successAudioContext = new AudioContextClass();
+      const context = this._successAudioContext;
+      if (context.state === 'suspended') {
+        this._successAudioReady = context.resume().then(
+          () => context.state === 'running',
+          () => false,
+        );
+      } else {
+        this._successAudioReady = Promise.resolve(context.state === 'running');
+      }
+    } catch (error) {
+      this._successAudioReady = Promise.resolve(false);
+    }
+  }
+
+  playSuccessSound(kind) {
+    const context = this._successAudioContext;
+    if (!context) return;
+    const play = () => {
+      try {
+        if (context.state !== 'running') return;
+        const now = context.currentTime;
+        const notes = kind === 'brief'
+          ? [{ hz: 659.25, at: 0, duration: 0.19 }, { hz: 880, at: 0.12, duration: 0.27 }]
+          : [{ hz: 523.25, at: 0, duration: 0.18 }, { hz: 659.25, at: 0.12, duration: 0.18 }, { hz: 783.99, at: 0.24, duration: 0.18 }, { hz: 1046.5, at: 0.36, duration: 0.32 }];
+        notes.forEach((note) => {
+          const oscillator = context.createOscillator();
+          const gain = context.createGain();
+          const startAt = now + note.at;
+          const peak = kind === 'brief' ? 0.045 : 0.05;
+          oscillator.type = 'sine';
+          oscillator.frequency.setValueAtTime(note.hz, startAt);
+          gain.gain.setValueAtTime(0.0001, startAt);
+          gain.gain.exponentialRampToValueAtTime(peak, startAt + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startAt + note.duration);
+          oscillator.connect(gain);
+          gain.connect(context.destination);
+          oscillator.start(startAt);
+          oscillator.stop(startAt + note.duration + 0.025);
+        });
+      } catch (error) {}
+    };
+    if (context.state === 'running') play();
+    else if (this._successAudioReady && typeof this._successAudioReady.then === 'function') {
+      this._successAudioReady.then((ready) => { if (ready) play(); }).catch(() => {});
+    }
+  }
+
   async bkLoad() {
     if (this._bkLoaded || this._bkLoading) return;
     this._bkLoading = true;
@@ -3706,7 +3759,9 @@ class Component extends DCLogic {
             if (!key || !times[st.bkTime]) { this.setState({ bkErr: 'Choose an available time, or email hello@creatorxmedia.com.' }); return; }
             if (!st.bkName.trim() || !emailOk) { this.setState({ bkErr: 'Add your name and a valid email for the booking.' }); return; }
             if (st.bkType === 'phone' && !st.bkPhone.trim()) { this.setState({ bkErr: 'Add the phone number you want us to call.' }); return; }
-            if (st.bkBusy) return; this.setState({ bkBusy: true, bkErr: '' });
+            if (st.bkBusy) return;
+            this.unlockSuccessAudio();
+            this.setState({ bkBusy: true, bkErr: '' });
             try {
               const r = await fetch('/api/booking', {
                 method: 'POST',
@@ -3722,6 +3777,7 @@ class Component extends DCLogic {
                 bkBusy: false, bkStep: 4, bkBookedType: st.bkType,
                 bkBookedPhone: st.bkPhone, bkJoinUrl: j.zoomJoinUrl || '',
               });
+              this.playSuccessSound('meeting');
             } catch (e) { this.setState({ bkBusy: false, bkErr: 'Booking is not connected. Email hello@creatorxmedia.com to arrange a call.' }); }
           },
         };
@@ -3758,6 +3814,7 @@ class Component extends DCLogic {
           sendBrief: async () => {
             if (!first || !emailOk) { this.setState({ showErr: true, errText: 'Add your name and a valid email so we know who to reply to.' }); return; }
             if (this.state.sending) return;
+            this.unlockSuccessAudio();
             this.setState({ sending: true, showErr: false });
             const SV = ['Brand strategy','Video production','Photography','Video editing','Social media','Paid ads','SEO','Website','AI content','Podcasts','Creator collabs','Event coverage'], BD = ['< $2K','$2–5K','$5–10K','$10K+'];
             try {
@@ -3770,6 +3827,7 @@ class Component extends DCLogic {
               const dd = new Date(Date.now() + 24 * 3600 * 1000);
               let rb = ''; try { rb = dd.toLocaleString('en-GB', { timeZone: 'Asia/Dubai', weekday: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e2) { rb = 'tomorrow'; }
               this.setState({ sending: false, sent: true, ref: j.ref, replyBy: rb });
+              this.playSuccessSound('brief');
             } catch (err) {
               this.setState({ sending: false, showErr: true, errText: 'Network error — check your connection and try again.' });
             }
