@@ -49,7 +49,12 @@ export default function BookingClient({ embedded = false }: { embedded?: boolean
   const [holdRemaining, setHoldRemaining] = useState(0);
   const [holding, setHolding] = useState(false);
 
-  useEffect(() => { setTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata'); }, []);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata');
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
   function getVisitorToken() {
     if (visitorTokenRef.current) return visitorTokenRef.current;
     let token = '';
@@ -81,7 +86,6 @@ export default function BookingClient({ embedded = false }: { embedded?: boolean
   }, [holdDeadline]);
   useEffect(() => {
     let active = true;
-    setLoadingAvailability(true); setAvailabilityError('');
     fetch('/api/booking/availability?days=15&timezone=' + encodeURIComponent(timezone), { cache: 'no-store' })
       .then(async response => {
         const body = await response.json().catch(() => ({}));
@@ -90,7 +94,7 @@ export default function BookingClient({ embedded = false }: { embedded?: boolean
       })
       .then(data => {
         if (!active) return;
-        setAvailability(data); setLoadingAvailability(false);
+        setAvailability(data); setAvailabilityError(''); setLoadingAvailability(false);
         setSelectedDate(current => current && data.days.some(day => day.date === current && day.available) ? current : (data.days.find(day => day.available)?.date || ''));
       })
       .catch(cause => {
