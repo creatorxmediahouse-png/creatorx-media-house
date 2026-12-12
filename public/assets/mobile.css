@@ -492,6 +492,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-to
 }
 
 
+#top #work .cxwork-toggle { display: none; }
+
 /* ===== Mobile work case files: image first, details on intentional tap ===== */
 @media (max-width: 860px), (pointer: coarse) {
   #top #work .cxwork-card {
