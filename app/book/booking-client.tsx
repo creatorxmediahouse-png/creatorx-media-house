@@ -40,8 +40,40 @@ export default function BookingClient({ embedded = false }: { embedded?: boolean
   const [requestNote, setRequestNote] = useState('');
   const [requestSubmitting, setRequestSubmitting] = useState(false);
   const [requestResult, setRequestResult] = useState<RequestResponse | null>(null);
+  const [visitorToken, setVisitorToken] = useState('');
+  const [holdId, setHoldId] = useState('');
+  const [holdDeadline, setHoldDeadline] = useState(0);
+  const [holdRemaining, setHoldRemaining] = useState(0);
+  const [holding, setHolding] = useState(false);
 
   useEffect(() => { setTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata'); }, []);
+  useEffect(() => {
+    try {
+      const key = 'creatorx_booking_visitor_v1';
+      let token = sessionStorage.getItem(key);
+      if (!token) { token = crypto.randomUUID(); sessionStorage.setItem(key, token); }
+      setVisitorToken(token);
+    } catch {
+      setVisitorToken(crypto.randomUUID());
+    }
+  }, []);
+  useEffect(() => {
+    if (!holdDeadline) { setHoldRemaining(0); return; }
+    const tick = () => {
+      const seconds = Math.max(0, Math.ceil((holdDeadline - Date.now()) / 1000));
+      setHoldRemaining(seconds);
+      if (seconds <= 0) {
+        setHoldId('');
+        setHoldDeadline(0);
+        setSelectedSlot(null);
+        setStep(2);
+        setError('Your 15-minute slot reservation has expired. Please choose a time again.');
+      }
+    };
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [holdDeadline]);
   useEffect(() => {
     let active = true;
     setLoadingAvailability(true); setAvailabilityError('');
@@ -120,17 +152,61 @@ export default function BookingClient({ embedded = false }: { embedded?: boolean
     return a === b ? a : a + ' — ' + b;
   }, [availability, timezone]);
 
+  async function reserveSlot(slot: Slot) {
+    if (!visitorToken) { setError('Preparing your secure booking session. Please try again.'); return; }
+    setSelectedSlot(slot); setStep(3); setHolding(true); setError('');
+    setHoldId(''); setHoldDeadline(0); setHoldRemaining(0);
+    try {
+      const response = await fetch('/api/booking/hold', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ startAt: slot.startAt, timeZone: timezone, visitorToken, website: '' }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok || !body.ok || !body.holdId) throw new Error(body.error || 'We could not reserve this time. Please choose another slot.');
+      const remainingMs = Math.max(0, Date.parse(body.expiresAt) - Date.parse(body.serverNow));
+      if (remainingMs <= 0) throw new Error('That reservation has expired. Please choose another slot.');
+      setHoldId(body.holdId);
+      setHoldDeadline(Date.now() + remainingMs);
+    } catch (cause) {
+      setSelectedSlot(null); setStep(2);
+      setError(cause instanceof Error ? cause.message : 'We could not reserve this time. Please try again.');
+    } finally { setHolding(false); }
+  }
+
+  async function releaseSelectedHold() {
+    const currentHoldId = holdId;
+    setHoldId(''); setHoldDeadline(0); setHoldRemaining(0);
+    if (currentHoldId && visitorToken) {
+      await fetch('/api/booking/hold', {
+        method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ visitorToken, holdId: currentHoldId }),
+      }).catch(() => null);
+    }
+  }
+
   async function confirmBooking(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); if (!selectedSlot) return;
+    event.preventDefault();
+    if (!selectedSlot || !holdId || holdRemaining <= 0 || !visitorToken) {
+      setError('Your 15-minute reservation has expired. Please choose a time again.');
+      return;
+    }
     setSubmitting(true); setError('');
     try {
       const response = await fetch('/api/booking', {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() },
-        body: JSON.stringify({ startAt: selectedSlot.startAt, timeZone: timezone, name, email, phone, company, purpose, website: '' }),
+        body: JSON.stringify({
+          holdId, visitorToken, name, email, phone, company, purpose,
+          meetingType: 'zoom', callCategory: 'discovery', briefReference: null, website: '',
+        }),
       });
       const body = await response.json().catch(() => ({})) as BookingResponse;
-      if (!response.ok || !body.ok) throw new Error(body.error || 'We could not reserve this time. Please choose another slot.');
-      setResult(body); setStep(3);
+      if (!response.ok || !body.ok) {
+        if (response.status === 409) {
+          setHoldId(''); setHoldDeadline(0); setHoldRemaining(0); setSelectedSlot(null); setStep(2);
+        }
+        throw new Error(body.error || 'We could not submit this call request. Please choose another slot.');
+      }
+      setResult(body); setStep(3); setHoldId(''); setHoldDeadline(0); setHoldRemaining(0);
       const refresh = await fetch('/api/booking/availability?days=15&timezone=' + encodeURIComponent(timezone), { cache: 'no-store' });
       const updated = await refresh.json().catch(() => null);
       if (refresh.ok && updated?.ok) setAvailability(updated);
@@ -181,7 +257,7 @@ export default function BookingClient({ embedded = false }: { embedded?: boolean
               const weekday=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',weekday:'short'}).format(date);
               const selected=day.date===selectedDate;
               return <button type="button" className={'cx-book-day '+(selected?'is-selected':'')} key={day.date} disabled={!day.available}
-                onClick={()=>{setSelectedDate(day.date);setSelectedSlot(null);setStep(2);setError('');}}>
+                onClick={()=>{void releaseSelectedHold();setSelectedDate(day.date);setSelectedSlot(null);setStep(2);setError('');}}>
                 <span>{weekday}</span><strong>{date.getUTCDate()}</strong><small>{day.available?day.slots.length+' times':'Full'}</small>{day.available&&<i/>}
               </button>;
             })}</div>
@@ -195,28 +271,29 @@ export default function BookingClient({ embedded = false }: { embedded?: boolean
         {!isDone && step===2 && <div className="cx-book-step">
           <div className="cx-book-step-heading"><div><span>STEP 02</span><h3>Pick a time</h3></div><button type="button" className="cx-book-text-button" onClick={()=>{setStep(1);setSelectedSlot(null);}}>← Change day</button></div>
           <div className="cx-book-selected-date">{selectedDate?displayDate(selectedDate,timezone,{weekday:'long',day:'numeric',month:'long'}):''}</div>
-          {selectedDay?.slots?.length?<div className="cx-book-times">{selectedDay.slots.map(slot=><button type="button" key={slot.startAt} className={'cx-book-time '+(selectedSlot?.startAt===slot.startAt?'is-selected':'')} onClick={()=>{setSelectedSlot(slot);setStep(3);setError('');}}>{displayTime(slot.startAt,timezone)}</button>)}</div>:<div className="cx-book-state">No times remain on this day. Choose another date.</div>}
+          {selectedDay?.slots?.length?<div className="cx-book-times">{selectedDay.slots.map(slot=><button type="button" key={slot.startAt} className={'cx-book-time '+(selectedSlot?.startAt===slot.startAt?'is-selected':'')} onClick={()=>{void reserveSlot(slot);}}>{displayTime(slot.startAt,timezone)}</button>)}</div>:<div className="cx-book-state">No times remain on this day. Choose another date.</div>}
           <div className="cx-book-footnote"><span>Timezone: <b>{timezone}</b></span><span>Duration: <b>{availability?.meetingDurationMinutes ?? 30} minutes</b></span></div>
         </div>}
         {!isDone && step===3 && !requestOpen && <div className="cx-book-step">
           <div className="cx-book-step-heading"><div><span>STEP 03</span><h3>Your details</h3></div><button type="button" className="cx-book-text-button" onClick={()=>setStep(2)}>← Change time</button></div>
           <div className="cx-book-summary"><span>YOUR SELECTED TIME</span><strong>{selectedDate&&selectedSlot?displayDate(selectedDate,timezone,{weekday:'short',day:'numeric',month:'short'})+' · '+displayTime(selectedSlot.startAt,timezone):'Choose a time'}</strong><small>{availability?.meetingDurationMinutes ?? 30} minutes · {timezone}</small></div>
+          <div className="cx-book-state" aria-live="polite">{holding?'Securing your time…':holdRemaining>0?'Slot held for '+Math.floor(holdRemaining/60)+':'+String(holdRemaining%60).padStart(2,'0')+'. Submit within 15 minutes.':'Choose a time again to start a 15-minute reservation.'}</div>
           <form className="cx-book-form" onSubmit={confirmBooking}>
             <label>Full name<input required autoComplete="name" maxLength={120} value={name} onChange={e=>setName(e.target.value)} placeholder="Your name"/></label>
             <label>Email address<input required type="email" autoComplete="email" maxLength={254} value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@company.com"/></label>
             <div className="cx-book-form-row"><label>Phone <small>Optional</small><input type="tel" autoComplete="tel" maxLength={40} value={phone} onChange={e=>setPhone(e.target.value)} placeholder="+91…"/></label><label>Company <small>Optional</small><input autoComplete="organization" maxLength={160} value={company} onChange={e=>setCompany(e.target.value)} placeholder="Company name"/></label></div>
             <label>What would you like to discuss? <small>Optional</small><textarea rows={3} maxLength={2000} value={purpose} onChange={e=>setPurpose(e.target.value)} placeholder="A little context helps us prepare…"/></label>
             {error&&<div className="cx-book-error" role="alert">{error}</div>}
-            <button className="cx-book-submit" type="submit" disabled={submitting||!selectedSlot}><span>{submitting?'Reserving your time…':'Confirm My Meeting'}</span><b>↗</b></button>
+            <button className="cx-book-submit" type="submit" disabled={submitting||holding||!selectedSlot||!holdId||holdRemaining<=0}><span>{submitting?'Submitting call request…':'Submit Call Request'}</span><b>↗</b></button>
             <p className="cx-book-privacy">Your details are used only to arrange this conversation.</p>
           </form>
         </div>}
         {isDone&&<div className="cx-book-success" role="status">
-          <div className="cx-book-success-mark">✓</div><span>TIME RESERVED</span><h3>You’re on our calendar.</h3>
+          <div className="cx-book-success-mark">✓</div><span>PENDING CONFIRMATION</span><h3>Your call request is with our team.</h3>
           <p>{result?.startAt?displayDate(result.startAt.slice(0,10),timezone,{weekday:'long',day:'numeric',month:'long'})+' · '+displayTime(result.startAt,timezone):'Your selected time'}.</p>
           <div className="cx-book-success-meta"><b>Reference</b><code>{result?.ref}</code></div>
-          {result?.zoomJoinUrl?<a className="cx-book-submit cx-book-zoom-link" href={result.zoomJoinUrl} target="_blank" rel="noreferrer">Join Zoom meeting ↗</a>:<div className="cx-book-pending-note">Your time is reserved. The Zoom meeting link will be sent once the video-meeting connection is enabled.</div>}
-          <button className="cx-book-text-button" type="button" onClick={()=>{setResult(null);setSelectedSlot(null);setStep(1);setName('');setEmail('');setPhone('');setCompany('');setPurpose('');}}>Book another call</button>
+          {result?.zoomJoinUrl?<a className="cx-book-submit cx-book-zoom-link" href={result.zoomJoinUrl} target="_blank" rel="noreferrer">Join Zoom meeting ↗</a>:<div className="cx-book-pending-note">Your selected slot remains reserved while CreatorX reviews your request. The Zoom meeting link will be sent after your call is confirmed.</div>}
+          <button className="cx-book-text-button" type="button" onClick={()=>{setResult(null);setSelectedSlot(null);setStep(1);setName('');setEmail('');setPhone('');setCompany('');setPurpose('');setHoldId('');setHoldDeadline(0);setHoldRemaining(0);}}>Book another call</button>
         </div>}
         {requestOpen&&!requestResult&&<div className="cx-book-step">
           <div className="cx-book-step-heading"><div><span>ALTERNATIVE TIME</span><h3>Request a time</h3></div><button type="button" className="cx-book-text-button" onClick={()=>{setRequestOpen(false);setStep(1);setError('');}}>← Back</button></div>
