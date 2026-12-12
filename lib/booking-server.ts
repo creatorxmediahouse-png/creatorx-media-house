@@ -26,6 +26,14 @@ export async function bookingRpc<T = unknown>(name: string, args: Record<string,
 export async function publicBookingRpc<T = unknown>(name: string, args: Record<string, unknown> = {}): Promise<T> {
   return edgeRpc<T>(name, args);
 }
+export function bookingVisitorOwnerHash(visitorToken: unknown): string {
+  if (typeof visitorToken !== 'string' || !/^[A-Za-z0-9_-]{32,128}$/.test(visitorToken)) {
+    throw new Error('Your booking session is invalid. Refresh the page and choose a time again.');
+  }
+  const pepper = process.env.BOOKING_SESSION_SECRET || process.env.BOOKING_API_TOKEN;
+  if (!pepper) throw new Error('Booking sessions are not configured.');
+  return createHash('sha256').update(pepper + ':' + visitorToken).digest('hex');
+}
 export function validTimezone(value: unknown): value is string {
   if (typeof value !== 'string' || value.length > 80) return false;
   try { new Intl.DateTimeFormat('en-US', { timeZone: value }).format(new Date()); return true; }
